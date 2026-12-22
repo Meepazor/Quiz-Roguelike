@@ -1,0 +1,614 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <category>
+    <id>Down on the Farm</id>
+    <colourId r="150" g="110" b="40">Farm</colourId>
+    <level>1</level>
+    <mainText>Animal: a creature, or something made by one.&lt;br/&gt;Vegetable: any plant, or something made from one.&lt;br/&gt;Mineral: rock, metal and other things that were never alive.</mainText>
+    <questions>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A pig</questionText>
+        <answerList>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A carrot</questionText>
+        <answerList>
+          <answer>Vegetable</answer>
+          <answer>Animal</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A lump of granite</questionText>
+        <answerList>
+          <answer>Mineral</answer>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>The Wardrobe</id>
+    <colourId r="150" g="80" b="160">Cloth</colourId>
+    <level>2</level>
+    <mainText>Wool is a sheep's fleece.&lt;br/&gt;Linen is made from flax.&lt;br/&gt;Silk comes from silkworm cocoons.</mainText>
+    <questions>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A wool jumper</questionText>
+        <answerList>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A linen shirt</questionText>
+        <answerList>
+          <answer>Vegetable</answer>
+          <answer>Animal</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A silk scarf</questionText>
+        <answerList>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>The Kitchen</id>
+    <colourId r="210" g="130" b="40">Food</colourId>
+    <level>2</level>
+    <mainText>Bees make honey from nectar.&lt;br/&gt;Table salt is sodium chloride.&lt;br/&gt;Olive oil is pressed from fruit.</mainText>
+    <questions>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A spoonful of honey</questionText>
+        <answerList>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A pinch of table salt</questionText>
+        <answerList>
+          <answer>Mineral</answer>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>16</minPower>
+        <maxPower>18</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>A bottle of olive oil</questionText>
+        <answerList>
+          <answer>Vegetable</answer>
+          <answer>Animal</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>The Seaside</id>
+    <colourId r="40" g="130" b="180">Sea</colourId>
+    <level>2</level>
+    <mainText>Corals and sponges are creatures, though they stay put.&lt;br/&gt;Seagrass is a flowering plant.&lt;br/&gt;Sea salt is left behind when seawater dries.</mainText>
+    <questions>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A living coral</questionText>
+        <answerList>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A meadow of seagrass</questionText>
+        <answerList>
+          <answer>Vegetable</answer>
+          <answer>Animal</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Crystals of sea salt</questionText>
+        <answerList>
+          <answer>Mineral</answer>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>The Jewellery Box</id>
+    <colourId r="190" g="60" b="110">Gems</colourId>
+    <level>3</level>
+    <mainText>Diamond is a form of carbon.&lt;br/&gt;Ivory comes from tusks.&lt;br/&gt;Rubies are a form of corundum.</mainText>
+    <questions>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A diamond</questionText>
+        <answerList>
+          <answer>Mineral</answer>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>27</minPower>
+        <maxPower>29</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>An ivory brooch</questionText>
+        <answerList>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>A ruby</questionText>
+        <answerList>
+          <answer>Mineral</answer>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>The Building Site</id>
+    <colourId r="110" g="110" b="110">Build</colourId>
+    <level>3</level>
+    <mainText>Slate splits into thin sheets.&lt;br/&gt;Bamboo is a giant grass.&lt;br/&gt;Marble is limestone changed by heat and pressure.</mainText>
+    <questions>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A slate roof tile</questionText>
+        <answerList>
+          <answer>Mineral</answer>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A bamboo pole</questionText>
+        <answerList>
+          <answer>Vegetable</answer>
+          <answer>Animal</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>27</minPower>
+        <maxPower>29</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A marble step</questionText>
+        <answerList>
+          <answer>Mineral</answer>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>The Art Room</id>
+    <colourId r="70" g="150" b="90">Art</colourId>
+    <level>3</level>
+    <mainText>Natural rubber is tree sap called latex.&lt;br/&gt;Pencil 'lead' is not really lead.&lt;br/&gt;Parchment is prepared from skin.</mainText>
+    <questions>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>A natural rubber eraser</questionText>
+        <answerList>
+          <answer>Vegetable</answer>
+          <answer>Animal</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>The graphite in a pencil</questionText>
+        <answerList>
+          <answer>Mineral</answer>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A sheet of parchment</questionText>
+        <answerList>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Misleading Names</id>
+    <colourId r="180" g="80" b="50">Names</colourId>
+    <level>4</level>
+    <mainText>Names can fool you.&lt;br/&gt;Some plants catch insects.&lt;br/&gt;Some creatures look like flowers.</mainText>
+    <questions>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>A Venus flytrap</questionText>
+        <answerList>
+          <answer>Vegetable</answer>
+          <answer>Animal</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A sea anemone</questionText>
+        <answerList>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>31</minPower>
+        <maxPower>33</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A nugget of fool's gold</questionText>
+        <answerList>
+          <answer>Mineral</answer>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>The Medicine Cabinet</id>
+    <colourId r="50" g="140" b="140">Health</colourId>
+    <level>4</level>
+    <mainText>Leeches are still used in some surgery.&lt;br/&gt;Aloe gel comes from thick leaves.&lt;br/&gt;Epsom salts are magnesium sulfate.</mainText>
+    <questions>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A medicinal leech</questionText>
+        <answerList>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>Aloe vera gel</questionText>
+        <answerList>
+          <answer>Vegetable</answer>
+          <answer>Animal</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A bag of Epsom salts</questionText>
+        <answerList>
+          <answer>Mineral</answer>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>The Music Room</id>
+    <colourId r="90" g="90" b="170">Music</colourId>
+    <level>4</level>
+    <mainText>Traditional gut strings are not from cats.&lt;br/&gt;Clarinet reeds are cut from cane.&lt;br/&gt;Brass is made of copper and zinc.</mainText>
+    <questions>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A traditional gut violin string</questionText>
+        <answerList>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>31</minPower>
+        <maxPower>33</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A cane clarinet reed</questionText>
+        <answerList>
+          <answer>Vegetable</answer>
+          <answer>Animal</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>A brass cymbal</questionText>
+        <answerList>
+          <answer>Mineral</answer>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Colours and Dyes</id>
+    <colourId r="170" g="40" b="60">Dyes</colourId>
+    <level>5</level>
+    <mainText>Cochineal is a red dye.&lt;br/&gt;Indigo is a deep blue dye.&lt;br/&gt;Cinnabar is a red ore of mercury.</mainText>
+    <questions>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Cochineal dye</questionText>
+        <answerList>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>28</minPower>
+        <maxPower>30</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>Traditional indigo dye</questionText>
+        <answerList>
+          <answer>Vegetable</answer>
+          <answer>Animal</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>30</minPower>
+        <maxPower>32</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A piece of cinnabar</questionText>
+        <answerList>
+          <answer>Mineral</answer>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Curious Materials</id>
+    <colourId r="130" g="100" b="70">Odd</colourId>
+    <level>5</level>
+    <mainText>Cork can be stripped without felling the tree.&lt;br/&gt;Asbestos forms long, fine fibres.&lt;br/&gt;Shellac is used as a varnish.</mainText>
+    <questions>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>A wine cork</questionText>
+        <answerList>
+          <answer>Vegetable</answer>
+          <answer>Animal</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Asbestos fibres</questionText>
+        <answerList>
+          <answer>Mineral</answer>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>35</minPower>
+        <maxPower>37</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Shellac varnish</questionText>
+        <answerList>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Expert Round</id>
+    <colourId r="40" g="40" b="40">Expert</colourId>
+    <level>6</level>
+    <mainText>Isinglass is used to clear beer.&lt;br/&gt;Gutta-percha once insulated undersea cables.&lt;br/&gt;Mica splits into shiny flakes.</mainText>
+    <questions>
+      <question>
+        <minPower>28</minPower>
+        <maxPower>30</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>Isinglass</questionText>
+        <answerList>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>30</minPower>
+        <maxPower>32</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Gutta-percha</questionText>
+        <answerList>
+          <answer>Vegetable</answer>
+          <answer>Animal</answer>
+          <answer>Mineral</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>30</minPower>
+        <maxPower>32</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A flake of mica</questionText>
+        <answerList>
+          <answer>Mineral</answer>
+          <answer>Animal</answer>
+          <answer>Vegetable</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+</root>

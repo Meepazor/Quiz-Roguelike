@@ -33,12 +33,12 @@
   <relic>
     <id>sharpened_quill</id>
     <name>Sharpened Quill</name>
-    <description>Every correct answer does +5 damage</description>
+    <description>Every correct answer does +2-5 damage</description>
   </relic>
   <relic>
     <id>hourglass</id>
     <name>Hourglass</name>
-    <description>Enemies start each fight stunned for 5 extra seconds</description>
+    <description>Enemies are stunned until you answer your first question</description>
   </relic>
   <relic>
     <id>phoenix_feather</id>

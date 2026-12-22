@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <relic>
+    <id>second_chance</id>
+    <name>Spare Visa</name>
+    <description>Your first wrong answer each fight does not stun</description>
+  </relic>
+  <relic>
+    <id>combo_charm</id>
+    <name>Triple Stamp</name>
+    <description>Every 3rd correct answer in a row does double damage</description>
+  </relic>
+  <relic>
+    <id>vampire_fang</id>
+    <name>Travel Snack</name>
+    <description>Heal 1 for each correct answer</description>
+  </relic>
+  <relic>
+    <id>iron_shield</id>
+    <name>Diplomatic Immunity</name>
+    <description>Take 20% less damage</description>
+  </relic>
+  <relic>
+    <id>quick_recovery</id>
+    <name>Jet Lag Cure</name>
+    <description>Wrong answers stun for half as long</description>
+  </relic>
+  <relic>
+    <id>opening_strike</id>
+    <name>First Class</name>
+    <description>First correct answer each fight does +25 damage</description>
+  </relic>
+  <relic>
+    <id>sharpened_quill</id>
+    <name>Compass Needle</name>
+    <description>Every correct answer does +2 to 5 damage</description>
+  </relic>
+  <relic>
+    <id>hourglass</id>
+    <name>Time Difference</name>
+    <description>Enemies are stunned until you answer your first question</description>
+  </relic>
+  <relic>
+    <id>phoenix_feather</id>
+    <name>Travel Insurance</name>
+    <description>Once per run, survive a killing blow with 25 health</description>
+  </relic>
+</root>

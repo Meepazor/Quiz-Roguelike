@@ -1,0 +1,9 @@
+RUN STARTED	2026-12-22 11:50
+CORRECT	Famous Landmarks	Where is the Taj Mahal?
+CORRECT	Famous Landmarks	Where are the Pyramids of Giza?
+CORRECT	Famous Landmarks	Where is the Taj Mahal?
+CORRECT	Famous Landmarks	Where is the Eiffel Tower?
+CORRECT	Famous Landmarks	Where are the Pyramids of Giza?
+CORRECT	Famous Landmarks	Where is the Taj Mahal?
+CORRECT	Famous Landmarks	Where is the Eiffel Tower?
+FIGHT WON	Famous Landmarks	Rogue Tour Guide

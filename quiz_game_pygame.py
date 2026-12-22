@@ -166,22 +166,35 @@ class Game:
     # --- screens ---
     def title(self):
         global LOG
-        self.text("Quiz Roguelike", 40, 40)
-        self.text("Choose a question set to start a new run", 110, 28)
-        if self.bad:
-            self.text("Could not load: " + ", ".join(self.bad), 148, 16)
+        top, spacing = 130, 94
         for i, (name, (cats, _, _)) in enumerate(self.sets.items()):
-            y = 180 + i * 100 - self.scroll
-            if y < 180:
-                continue
+            y = top + 4 + i * spacing - self.scroll
             LOG = log_path(name)
             answered, wins, losses = read_log()
             texts = [q["text"] for c in cats for q in c["questions"]]
             known = sum(t in answered for t in texts)
-            done = "   100% COMPLETE" if wins and known == len(texts) else ""
-            self.button((250, y, 400, 50), name, lambda n=name: self.choose(n), size=28)
-            self.text(f"Won: {wins}   Lost: {losses}   Answered: {known}/{len(texts)}{done}", y + 58, 16)
-        self.max_scroll = max(0, len(self.sets) * 100 - 450)
+            done = wins and known == len(texts)
+            card = pygame.Rect(100, y, 700, 82)
+            hover = card.collidepoint(pygame.mouse.get_pos())
+            pygame.draw.rect(self.screen, (226, 232, 244) if hover else WHITE, card, border_radius=10)
+            pygame.draw.rect(self.screen, (60, 70, 90) if hover else GREY, card, 2, border_radius=10)
+            pygame.draw.rect(self.screen, cats[0]["colour"], (112, y + 12, 10, 58), border_radius=5)
+            self.text(name, y + 12, 28, x=140, width=440, centre=False)
+            self.text(f"Won {wins}  |  Lost {losses}", y + 18, 16, x=700, width=180)
+            pygame.draw.rect(self.screen, GREY, (140, y + 58, 440, 8), border_radius=4)
+            if known:
+                pygame.draw.rect(self.screen, (40, 150, 70),
+                                 (140, y + 58, 440 * known // len(texts), 8), border_radius=4)
+            self.text("100% COMPLETE" if done else f"Answered {known}/{len(texts)}", y + 52, 16,
+                      (20, 130, 40) if done else BLACK, x=700, width=180)
+            if card.bottom > top:
+                self.hits.append((card.clip((0, top, 900, 650 - top)), lambda n=name: self.choose(n)))
+        self.max_scroll = max(0, len(self.sets) * spacing - (620 - top))
+        pygame.draw.rect(self.screen, BG, (0, 0, 900, top))  # header covers scrolled cards
+        self.text("Quiz Roguelike", 24, 40)
+        self.text("Choose a question set to start a new run", 80, 20)
+        if self.bad:
+            self.text("Could not load: " + ", ".join(self.bad), 108, 16, (190, 30, 30))
 
     def choose(self, name):
         global LOG
@@ -321,8 +334,7 @@ class Game:
         self.foe_hp = self.enemy["health"]
         self.bonus_atk = self.streak = self.shake = 0
         self.foe_stun, self.my_stun, self.charge = float(self.init_up), 0.0, 0.0
-        if "hourglass" in self.relics:
-            self.foe_stun += 5
+        self.frozen = "hourglass" in self.relics  # enemy waits for your first answer
         self.correct, self.missed, self.floats, self.q = set(), {}, [], None
         self.spared, self.struck = False, False
         self.feed, self.feed_colour = "Fight!", BLACK
@@ -360,6 +372,7 @@ class Game:
         if self.view != self.fight or self.my_stun > 0 or i >= len(self.options):
             return
         q, right = self.q, self.q["answers"][0]
+        self.frozen = False
         if self.options[i] != right:
             self.record(q, False)
             self.missed[q["text"]] = q
@@ -375,7 +388,7 @@ class Game:
         self.streak += 1
         damage = random.randint(q["minPower"], q["maxPower"]) + self.atk * 3 + self.bonus_atk
         if "sharpened_quill" in self.relics:
-            damage += 5
+            damage += random.randint(2, 5)
         if "opening_strike" in self.relics and not self.struck:
             damage += 25
         self.struck = True
@@ -408,7 +421,9 @@ class Game:
             self.my_stun -= dt
             if self.my_stun <= 0:
                 self.next_question()
-        if self.foe_stun > 0:
+        if self.frozen:
+            pass
+        elif self.foe_stun > 0:
             self.foe_stun -= dt
         else:
             self.charge += dt
@@ -445,18 +460,20 @@ class Game:
         self.bar(480, 70, self.foe_hp, self.enemy["health"], "Enemy", (190, 50, 50))
         charge = min(self.charge / self.enemy["speed"], 1)  # enemy attack meter
         pygame.draw.rect(self.screen, (230, 150, 30), (480, 94, int(380 * charge), 6))
-        foe = (f"Enemy stunned {self.foe_stun:.1f}s" if self.foe_stun > 0
+        foe = ("Enemy stunned until you answer" if self.frozen
+               else f"Enemy stunned {self.foe_stun:.1f}s" if self.foe_stun > 0
                else "Orange bar: enemy attack")
         me = f"    YOU ARE STUNNED {self.my_stun:.1f}s" if self.my_stun > 0 else ""
         self.text(foe + me, 135)
         self.text(self.feed, 175, colour=self.feed_colour)
         pygame.draw.rect(self.screen, self.q["cat"]["colour"], (40, 220, 820, 100), border_radius=10)
         self.text(self.q["text"], 240, 20, WHITE, width=780)
+        step = min(72, 260 // len(self.options))  # squeeze to fit more than 3 answers
         for i, a in enumerate(self.options):
-            self.button((150, 340 + i * 72, 600, 60), f"{i + 1}. {a}",
+            self.button((150, 340 + i * step, 600, min(60, step - 6)), f"{i + 1}. {a}",
                         lambda i=i: self.answer(i), on=self.my_stun <= 0)
         if self.relics:
-            self.text("Relics: " + ", ".join(sorted(self.relic_info[r][0] for r in self.relics)), 565, 16)
+            self.text("Relics: " + ", ".join(sorted(self.relic_info[r][0] for r in self.relics)), 600, 16, width=660)
         for text, x, colour, age in self.floats:
             self.text(text, int(70 - age * 45), 40, colour, x)
 
@@ -518,7 +535,8 @@ class Game:
         elif e.type == pygame.KEYDOWN and e.key == pygame.K_m:
             self.muted = not self.muted
             pygame.mixer.get_init() and pygame.mixer.stop()
-        elif e.type == pygame.KEYDOWN and e.key in (pygame.K_1, pygame.K_2, pygame.K_3):
+        elif e.type == pygame.KEYDOWN and e.key in (pygame.K_1, pygame.K_2, pygame.K_3,
+                                                  pygame.K_4, pygame.K_5):
             self.answer(e.key - pygame.K_1)
 
     def run(self):

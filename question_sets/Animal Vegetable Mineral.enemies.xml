@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<enemies>
+  <enemy name="Runaway Pig" category="Down on the Farm" level="1" health="135" minAttack="5" maxAttack="8" speed="2.4" />
+  <enemy name="Giant Turnip" category="Down on the Farm" level="1" health="114" minAttack="5" maxAttack="8" speed="2.1" />
+  <enemy name="Grumpy Boulder" category="Down on the Farm" level="1" health="154" minAttack="5" maxAttack="8" speed="2.7" />
+  <enemy name="Moth Swarm" category="The Wardrobe" level="2" health="195" minAttack="6" maxAttack="8" speed="2.8" />
+  <enemy name="Tangled Yarn" category="The Wardrobe" level="2" health="165" minAttack="6" maxAttack="8" speed="2.5" />
+  <enemy name="Static Sock" category="The Wardrobe" level="2" health="225" minAttack="6" maxAttack="8" speed="3.1" />
+  <enemy name="Angry Hornet" category="The Kitchen" level="2" health="195" minAttack="6" maxAttack="8" speed="2.8" />
+  <enemy name="Salt Golem" category="The Kitchen" level="2" health="165" minAttack="6" maxAttack="8" speed="2.5" />
+  <enemy name="Sprouting Spud" category="The Kitchen" level="2" health="225" minAttack="6" maxAttack="8" speed="3.1" />
+  <enemy name="Snapping Crab" category="The Seaside" level="2" health="195" minAttack="6" maxAttack="8" speed="2.8" />
+  <enemy name="Strangling Weed" category="The Seaside" level="2" health="165" minAttack="6" maxAttack="8" speed="2.5" />
+  <enemy name="Sandcastle Titan" category="The Seaside" level="2" health="225" minAttack="6" maxAttack="8" speed="3.1" />
+  <enemy name="Magpie Thief" category="The Jewellery Box" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" />
+  <enemy name="Cursed Gem" category="The Jewellery Box" level="3" health="216" minAttack="7" maxAttack="9" speed="2.7" />
+  <enemy name="Crystal Sentry" category="The Jewellery Box" level="3" health="292" minAttack="7" maxAttack="9" speed="3.4" />
+  <enemy name="Brick Brute" category="The Building Site" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" />
+  <enemy name="Termite Legion" category="The Building Site" level="3" health="216" minAttack="7" maxAttack="9" speed="2.7" />
+  <enemy name="Creeping Ivy" category="The Building Site" level="3" health="292" minAttack="7" maxAttack="9" speed="3.4" />
+  <enemy name="Clay Homunculus" category="The Art Room" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" />
+  <enemy name="Inky Octopus" category="The Art Room" level="3" health="216" minAttack="7" maxAttack="9" speed="2.7" />
+  <enemy name="Chalk Phantom" category="The Art Room" level="3" health="292" minAttack="7" maxAttack="9" speed="3.4" />
+  <enemy name="Mimic" category="Misleading Names" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" />
+  <enemy name="Lookalike Lurker" category="Misleading Names" level="4" health="306" minAttack="8" maxAttack="10" speed="3.2" />
+  <enemy name="False Friend" category="Misleading Names" level="4" health="414" minAttack="8" maxAttack="10" speed="3.9" />
+  <enemy name="Bitter Root" category="The Medicine Cabinet" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" />
+  <enemy name="Leech King" category="The Medicine Cabinet" level="4" health="306" minAttack="8" maxAttack="10" speed="3.2" />
+  <enemy name="Pill Golem" category="The Medicine Cabinet" level="4" health="414" minAttack="8" maxAttack="10" speed="3.9" />
+  <enemy name="Screeching Cat" category="The Music Room" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" />
+  <enemy name="Brass Behemoth" category="The Music Room" level="4" health="306" minAttack="8" maxAttack="10" speed="3.2" />
+  <enemy name="Reed Wraith" category="The Music Room" level="4" health="414" minAttack="8" maxAttack="10" speed="3.9" />
+  <enemy name="Crimson Beetle" category="Colours and Dyes" level="5" health="459" minAttack="8" maxAttack="11" speed="3.8" />
+  <enemy name="Woad Warrior" category="Colours and Dyes" level="5" health="390" minAttack="8" maxAttack="11" speed="3.5" />
+  <enemy name="Ochre Ogre" category="Colours and Dyes" level="5" health="528" minAttack="8" maxAttack="11" speed="4.2" />
+  <enemy name="Amber Fiend" category="Curious Materials" level="5" health="459" minAttack="8" maxAttack="11" speed="3.8" />
+  <enemy name="Iron Oddity" category="Curious Materials" level="5" health="390" minAttack="8" maxAttack="11" speed="3.5" />
+  <enemy name="Fibre Spectre" category="Curious Materials" level="5" health="528" minAttack="8" maxAttack="11" speed="4.2" />
+  <enemy name="The Twenty Questioner" category="Expert Round" level="6" health="648" minAttack="9" maxAttack="11" speed="4.2" />
+  <enemy name="Chimera of Three Kingdoms" category="Expert Round" level="6" health="551" minAttack="9" maxAttack="11" speed="3.9" />
+  <enemy name="The Unclassifiable" category="Expert Round" level="6" health="745" minAttack="9" maxAttack="11" speed="4.6" />
+</enemies>

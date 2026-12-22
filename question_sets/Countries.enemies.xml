@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<enemies>
+  <enemy name="Rogue Tour Guide" category="Famous Landmarks" level="1" health="135" minAttack="5" maxAttack="8" speed="2.4" />
+  <enemy name="Gargoyle" category="Famous Landmarks" level="1" health="114" minAttack="5" maxAttack="8" speed="2.1" />
+  <enemy name="Stone Sphinx" category="Famous Landmarks" level="1" health="154" minAttack="5" maxAttack="8" speed="2.7" />
+  <enemy name="Tattered Banner" category="Flags" level="2" health="195" minAttack="6" maxAttack="8" speed="2.8" />
+  <enemy name="Flag Snatcher" category="Flags" level="2" health="165" minAttack="6" maxAttack="8" speed="2.5" />
+  <enemy name="Vexing Vexillologist" category="Flags" level="2" health="225" minAttack="6" maxAttack="8" speed="3.1" />
+  <enemy name="City Slicker" category="Capital Cities" level="2" health="195" minAttack="6" maxAttack="8" speed="2.8" />
+  <enemy name="Border Guard" category="Capital Cities" level="2" health="165" minAttack="6" maxAttack="8" speed="2.5" />
+  <enemy name="Lost Ambassador" category="Capital Cities" level="2" health="225" minAttack="6" maxAttack="8" speed="3.1" />
+  <enemy name="Angry Chef" category="Food" level="2" health="195" minAttack="6" maxAttack="8" speed="2.8" />
+  <enemy name="Chilli Imp" category="Food" level="2" health="165" minAttack="6" maxAttack="8" speed="2.5" />
+  <enemy name="Dumpling Golem" category="Food" level="2" health="225" minAttack="6" maxAttack="8" speed="3.1" />
+  <enemy name="Avalanche Beast" category="Natural Wonders" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" />
+  <enemy name="Waterfall Serpent" category="Natural Wonders" level="3" health="216" minAttack="7" maxAttack="9" speed="2.7" />
+  <enemy name="Summit Giant" category="Natural Wonders" level="3" health="292" minAttack="7" maxAttack="9" speed="3.4" />
+  <enemy name="Cheeky Monkey" category="Wildlife" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" />
+  <enemy name="Grumpy Yak" category="Wildlife" level="3" health="216" minAttack="7" maxAttack="9" speed="2.7" />
+  <enemy name="Prowling Panda" category="Wildlife" level="3" health="292" minAttack="7" maxAttack="9" speed="3.4" />
+  <enemy name="Temple Guardian" category="Ancient Sites" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" />
+  <enemy name="Cursed Idol" category="Ancient Sites" level="3" health="216" minAttack="7" maxAttack="9" speed="2.7" />
+  <enemy name="Relic Raider" category="Ancient Sites" level="3" health="292" minAttack="7" maxAttack="9" speed="3.4" />
+  <enemy name="Colossus" category="Size and Shape" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" />
+  <enemy name="Tiny Tyrant" category="Size and Shape" level="4" health="306" minAttack="8" maxAttack="10" speed="3.2" />
+  <enemy name="Coastline Kraken" category="Size and Shape" level="4" health="414" minAttack="8" maxAttack="10" speed="3.9" />
+  <enemy name="Babel Beast" category="Languages" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" />
+  <enemy name="Mumbling Mimic" category="Languages" level="4" health="306" minAttack="8" maxAttack="10" speed="3.2" />
+  <enemy name="Tongue Twister" category="Languages" level="4" health="414" minAttack="8" maxAttack="10" speed="3.9" />
+  <enemy name="Offside Ogre" category="History and Sport" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" />
+  <enemy name="Torch Thief" category="History and Sport" level="4" health="306" minAttack="8" maxAttack="10" speed="3.2" />
+  <enemy name="Paper Tiger" category="History and Sport" level="4" health="414" minAttack="8" maxAttack="10" speed="3.9" />
+  <enemy name="Coin Goblin" category="Currencies" level="5" health="459" minAttack="8" maxAttack="11" speed="3.8" />
+  <enemy name="Exchange Fiend" category="Currencies" level="5" health="390" minAttack="8" maxAttack="11" speed="3.5" />
+  <enemy name="Forger" category="Currencies" level="5" health="528" minAttack="8" maxAttack="11" speed="4.2" />
+  <enemy name="Customs Officer" category="Borders" level="5" health="459" minAttack="8" maxAttack="11" speed="3.8" />
+  <enemy name="Fence Phantom" category="Borders" level="5" health="390" minAttack="8" maxAttack="11" speed="3.5" />
+  <enemy name="Frontier Wolf" category="Borders" level="5" health="528" minAttack="8" maxAttack="11" speed="4.2" />
+  <enemy name="The Globetrotter" category="World Expert" level="6" health="648" minAttack="9" maxAttack="11" speed="4.2" />
+  <enemy name="The Cartographer King" category="World Expert" level="6" health="551" minAttack="9" maxAttack="11" speed="3.9" />
+  <enemy name="Atlas" category="World Expert" level="6" health="745" minAttack="9" maxAttack="11" speed="4.6" />
+</enemies>

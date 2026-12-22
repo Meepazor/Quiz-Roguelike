@@ -1,0 +1,614 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <category>
+    <id>Mental Arithmetic</id>
+    <colourId r="230" g="120" b="40">Sums</colourId>
+    <level>1</level>
+    <mainText>Multiply and divide before you add and subtract.&lt;br/&gt;Split big products: 14 x 7 = 70 + 28.&lt;br/&gt;To subtract 48, take 50 and add 2 back.</mainText>
+    <questions>
+      <question>
+        <minPower>17</minPower>
+        <maxPower>17</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is 7 + 6 x 3?</questionText>
+        <answerList>
+          <answer>25</answer>
+          <answer>39</answer>
+          <answer>16</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>17</minPower>
+        <maxPower>17</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is 17 x 6?</questionText>
+        <answerList>
+          <answer>102</answer>
+          <answer>96</answer>
+          <answer>112</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>17</minPower>
+        <maxPower>17</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is 200 - 67?</questionText>
+        <answerList>
+          <answer>133</answer>
+          <answer>143</answer>
+          <answer>137</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Fractions and Percentages</id>
+    <colourId r="60" g="140" b="90">Parts</colourId>
+    <level>2</level>
+    <mainText>Add fractions using a common denominator.&lt;br/&gt;10% is one tenth; build other percentages from it.&lt;br/&gt;Each percentage change applies to the new amount.</mainText>
+    <questions>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>21</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is 3/4 + 1/6?</questionText>
+        <answerList>
+          <answer>11/12</answer>
+          <answer>4/10</answer>
+          <answer>5/6</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>15</minPower>
+        <maxPower>17</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is 35% of 80?</questionText>
+        <answerList>
+          <answer>28</answer>
+          <answer>24</answer>
+          <answer>32</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>21</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>£60 rises by 20%, then falls by 20%. What is the price now?</questionText>
+        <answerList>
+          <answer>£57.60</answer>
+          <answer>£60.00</answer>
+          <answer>£62.40</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Algebra</id>
+    <colourId r="70" g="100" b="190">Algebra</colourId>
+    <level>2</level>
+    <mainText>Do the same thing to both sides of an equation.&lt;br/&gt;Expand brackets by multiplying every pair of terms.&lt;br/&gt;A negative number squared is positive.</mainText>
+    <questions>
+      <question>
+        <minPower>15</minPower>
+        <maxPower>17</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Solve 3x + 7 = 31. What is x?</questionText>
+        <answerList>
+          <answer>8</answer>
+          <answer>9</answer>
+          <answer>7</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>21</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Expand (x + 3)(x - 5)</questionText>
+        <answerList>
+          <answer>x² - 2x - 15</answer>
+          <answer>x² + 2x - 15</answer>
+          <answer>x² - 2x + 15</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>14</minPower>
+        <maxPower>15</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>If y = 2x² - 3 and x = -4, what is y?</questionText>
+        <answerList>
+          <answer>29</answer>
+          <answer>-35</answer>
+          <answer>61</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Geometry</id>
+    <colourId r="160" g="80" b="150">Shapes</colourId>
+    <level>2</level>
+    <mainText>A polygon with n sides has angles totalling (n - 2) x 180°.&lt;br/&gt;A triangle's area is half of base x height.&lt;br/&gt;Pythagoras: a² + b² = c².</mainText>
+    <questions>
+      <question>
+        <minPower>15</minPower>
+        <maxPower>17</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What do the interior angles of a hexagon add up to?</questionText>
+        <answerList>
+          <answer>720°</answer>
+          <answer>540°</answer>
+          <answer>900°</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>15</minPower>
+        <maxPower>17</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A triangle has base 14 and height 9. What is its area?</questionText>
+        <answerList>
+          <answer>63</answer>
+          <answer>126</answer>
+          <answer>54</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>21</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A right triangle has shorter sides 9 and 12. How long is the hypotenuse?</questionText>
+        <answerList>
+          <answer>15</answer>
+          <answer>21</answer>
+          <answer>17</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Number Theory</id>
+    <colourId r="120" g="90" b="60">Numbers</colourId>
+    <level>3</level>
+    <mainText>A prime has exactly two factors.&lt;br/&gt;The lowest common multiple is the first shared multiple.&lt;br/&gt;Remainders of powers repeat in a cycle.</mainText>
+    <questions>
+      <question>
+        <minPower>19</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which of these is prime?</questionText>
+        <answerList>
+          <answer>97</answer>
+          <answer>91</answer>
+          <answer>87</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the lowest common multiple of 12 and 18?</questionText>
+        <answerList>
+          <answer>36</answer>
+          <answer>72</answer>
+          <answer>6</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>17</minPower>
+        <maxPower>19</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What is the remainder when 2 to the power 10 is divided by 7?</questionText>
+        <answerList>
+          <answer>2</answer>
+          <answer>4</answer>
+          <answer>1</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Probability</id>
+    <colourId r="190" g="70" b="70">Chance</colourId>
+    <level>3</level>
+    <mainText>Probability = favourable outcomes / all outcomes.&lt;br/&gt;Without replacement, the second draw has one fewer item.&lt;br/&gt;P(at least one) = 1 - P(none).</mainText>
+    <questions>
+      <question>
+        <minPower>15</minPower>
+        <maxPower>17</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Two fair dice are rolled. What is the chance the total is 7?</questionText>
+        <answerList>
+          <answer>1/6</answer>
+          <answer>1/12</answer>
+          <answer>7/36</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>19</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A bag has 3 red and 5 blue balls. You take 2 without replacing. P(both red)?</questionText>
+        <answerList>
+          <answer>3/28</answer>
+          <answer>9/64</answer>
+          <answer>3/32</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Three fair coins are tossed. What is the chance of at least one head?</questionText>
+        <answerList>
+          <answer>7/8</answer>
+          <answer>3/4</answer>
+          <answer>1/2</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Sequences</id>
+    <colourId r="50" g="140" b="150">Series</colourId>
+    <level>3</level>
+    <mainText>Look at the differences between terms.&lt;br/&gt;Arithmetic nth term: a + (n - 1)d.&lt;br/&gt;The sum 1 + 2 + ... + n is n(n + 1) / 2.</mainText>
+    <questions>
+      <question>
+        <minPower>17</minPower>
+        <maxPower>19</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What comes next: 2, 6, 12, 20, 30, ...?</questionText>
+        <answerList>
+          <answer>42</answer>
+          <answer>40</answer>
+          <answer>44</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>15</minPower>
+        <maxPower>17</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the 10th term of 5, 9, 13, ...?</questionText>
+        <answerList>
+          <answer>41</answer>
+          <answer>45</answer>
+          <answer>37</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>19</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the sum of the whole numbers from 1 to 100?</questionText>
+        <answerList>
+          <answer>5050</answer>
+          <answer>5000</answer>
+          <answer>5100</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Trigonometry</id>
+    <colourId r="200" g="150" b="40">Trig</colourId>
+    <level>4</level>
+    <mainText>sin = opposite / hypotenuse.&lt;br/&gt;180° is π radians.&lt;br/&gt;Cosine rule: c² = a² + b² - 2ab cos C.</mainText>
+    <questions>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What is sin 30°?</questionText>
+        <answerList>
+          <answer>1/2</answer>
+          <answer>√3/2</answer>
+          <answer>√2/2</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is 135° in radians?</questionText>
+        <answerList>
+          <answer>3π/4</answer>
+          <answer>2π/3</answer>
+          <answer>5π/6</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Two sides of 5 and 8 meet at 60°. How long is the third side?</questionText>
+        <answerList>
+          <answer>7</answer>
+          <answer>√89</answer>
+          <answer>√129</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Logarithms and Powers</id>
+    <colourId r="100" g="110" b="130">Logs</colourId>
+    <level>4</level>
+    <mainText>A logarithm asks which power gives the number.&lt;br/&gt;A fractional power is a root followed by a power.&lt;br/&gt;log a + log b = log ab.</mainText>
+    <questions>
+      <question>
+        <minPower>19</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is log base 2 of 64?</questionText>
+        <answerList>
+          <answer>6</answer>
+          <answer>8</answer>
+          <answer>32</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What is 27 to the power 2/3?</questionText>
+        <answerList>
+          <answer>9</answer>
+          <answer>18</answer>
+          <answer>6</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is log10(5) + log10(20)?</questionText>
+        <answerList>
+          <answer>2</answer>
+          <answer>log10(25)</answer>
+          <answer>100</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Statistics</id>
+    <colourId r="90" g="150" b="60">Data</colourId>
+    <level>4</level>
+    <mainText>Sort the data before finding the median.&lt;br/&gt;Total = mean x count.&lt;br/&gt;Variance is the mean squared distance from the mean.</mainText>
+    <questions>
+      <question>
+        <minPower>19</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the median of 9, 3, 7, 1, 8, 4?</questionText>
+        <answerList>
+          <answer>5.5</answer>
+          <answer>4</answer>
+          <answer>7</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Five numbers have mean 12. Four are 8, 10, 15 and 11. What is the fifth?</questionText>
+        <answerList>
+          <answer>16</answer>
+          <answer>12</answer>
+          <answer>14</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>17</minPower>
+        <maxPower>19</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>What is the population variance of 2, 4, 6?</questionText>
+        <answerList>
+          <answer>8/3</answer>
+          <answer>4</answer>
+          <answer>2</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Calculus</id>
+    <colourId r="80" g="70" b="160">Calculus</colourId>
+    <level>5</level>
+    <mainText>The derivative of x to the n is n x to the (n - 1).&lt;br/&gt;A definite integral is the area under a curve.&lt;br/&gt;The gradient at a point is the derivative there.</mainText>
+    <questions>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the derivative of 3x³ - 5x?</questionText>
+        <answerList>
+          <answer>9x² - 5</answer>
+          <answer>9x² - 5x</answer>
+          <answer>3x² - 5</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What is the integral of 2x from 0 to 3?</questionText>
+        <answerList>
+          <answer>9</answer>
+          <answer>6</answer>
+          <answer>18</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>27</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the gradient of y = x² - 4x at x = 5?</questionText>
+        <answerList>
+          <answer>6</answer>
+          <answer>5</answer>
+          <answer>10</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Vectors and Matrices</id>
+    <colourId r="30" g="120" b="180">Vectors</colourId>
+    <level>5</level>
+    <mainText>The determinant of rows (a, b) and (c, d) is ad - bc.&lt;br/&gt;Dot product: multiply matching parts, then add.&lt;br/&gt;A vector's length is the root of the sum of squares.</mainText>
+    <questions>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>What is the determinant of the matrix with rows (3, 1) and (4, 2)?</questionText>
+        <answerList>
+          <answer>2</answer>
+          <answer>10</answer>
+          <answer>-2</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the dot product of (2, 3) and (4, -1)?</questionText>
+        <answerList>
+          <answer>5</answer>
+          <answer>11</answer>
+          <answer>14</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>30</minPower>
+        <maxPower>31</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the length of the vector (2, 3, 6)?</questionText>
+        <answerList>
+          <answer>7</answer>
+          <answer>11</answer>
+          <answer>√13</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Final Exam</id>
+    <colourId r="60" g="60" b="60">Exam</colourId>
+    <level>6</level>
+    <mainText>Divide out repeats when arranging letters.&lt;br/&gt;Powers of i repeat every four.&lt;br/&gt;A geometric series with |r| &lt; 1 sums to a / (1 - r).</mainText>
+    <questions>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>How many different ways can the letters of LEVEL be arranged?</questionText>
+        <answerList>
+          <answer>30</answer>
+          <answer>120</answer>
+          <answer>60</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>27</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is i to the power 23?</questionText>
+        <answerList>
+          <answer>-i</answer>
+          <answer>i</answer>
+          <answer>-1</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>27</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the sum to infinity of 6 + 4 + 8/3 + ...?</questionText>
+        <answerList>
+          <answer>18</answer>
+          <answer>12</answer>
+          <answer>24</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+</root>

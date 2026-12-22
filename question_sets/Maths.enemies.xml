@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<enemies>
+  <enemy name="Carry Error" category="Mental Arithmetic" level="1" health="154" minAttack="6" maxAttack="9" speed="2.4" />
+  <enemy name="Times Table Tyrant" category="Mental Arithmetic" level="1" health="131" minAttack="6" maxAttack="9" speed="2.2" />
+  <enemy name="Long Divider" category="Mental Arithmetic" level="1" health="177" minAttack="6" maxAttack="9" speed="2.6" />
+  <enemy name="Improper Fraction" category="Fractions and Percentages" level="2" health="224" minAttack="7" maxAttack="9" speed="2.8" />
+  <enemy name="Percent Serpent" category="Fractions and Percentages" level="2" health="191" minAttack="7" maxAttack="9" speed="2.5" />
+  <enemy name="Common Denominator" category="Fractions and Percentages" level="2" health="258" minAttack="7" maxAttack="9" speed="3.1" />
+  <enemy name="Unknown X" category="Algebra" level="2" health="224" minAttack="7" maxAttack="9" speed="2.8" />
+  <enemy name="Bracket Beast" category="Algebra" level="2" health="191" minAttack="7" maxAttack="9" speed="2.5" />
+  <enemy name="Quadratic Quagmire" category="Algebra" level="2" health="258" minAttack="7" maxAttack="9" speed="3.1" />
+  <enemy name="Obtuse Ogre" category="Geometry" level="2" health="224" minAttack="7" maxAttack="9" speed="2.8" />
+  <enemy name="Hypotenuse Hydra" category="Geometry" level="2" health="191" minAttack="7" maxAttack="9" speed="2.5" />
+  <enemy name="Polygon Prowler" category="Geometry" level="2" health="258" minAttack="7" maxAttack="9" speed="3.1" />
+  <enemy name="Prime Stalker" category="Number Theory" level="3" health="292" minAttack="8" maxAttack="10" speed="3.0" />
+  <enemy name="Modulo Minotaur" category="Number Theory" level="3" health="248" minAttack="8" maxAttack="10" speed="2.7" />
+  <enemy name="Factor Fiend" category="Number Theory" level="3" health="336" minAttack="8" maxAttack="10" speed="3.3" />
+  <enemy name="Loaded Die" category="Probability" level="3" health="292" minAttack="8" maxAttack="10" speed="3.0" />
+  <enemy name="Gambler's Ghost" category="Probability" level="3" health="248" minAttack="8" maxAttack="10" speed="2.7" />
+  <enemy name="Outlier Imp" category="Probability" level="3" health="336" minAttack="8" maxAttack="10" speed="3.3" />
+  <enemy name="Fibonacci Snail" category="Sequences" level="3" health="292" minAttack="8" maxAttack="10" speed="3.0" />
+  <enemy name="Endless Series" category="Sequences" level="3" health="248" minAttack="8" maxAttack="10" speed="2.7" />
+  <enemy name="Term Taker" category="Sequences" level="3" health="336" minAttack="8" maxAttack="10" speed="3.3" />
+  <enemy name="Sine Siren" category="Trigonometry" level="4" health="414" minAttack="9" maxAttack="11" speed="3.6" />
+  <enemy name="Tangent Terror" category="Trigonometry" level="4" health="352" minAttack="9" maxAttack="11" speed="3.2" />
+  <enemy name="Radian Raider" category="Trigonometry" level="4" health="476" minAttack="9" maxAttack="11" speed="4.0" />
+  <enemy name="Exponent Titan" category="Logarithms and Powers" level="4" health="414" minAttack="9" maxAttack="11" speed="3.6" />
+  <enemy name="Log Lurker" category="Logarithms and Powers" level="4" health="352" minAttack="9" maxAttack="11" speed="3.2" />
+  <enemy name="Root Wraith" category="Logarithms and Powers" level="4" health="476" minAttack="9" maxAttack="11" speed="4.0" />
+  <enemy name="Skewed Sphinx" category="Statistics" level="4" health="414" minAttack="9" maxAttack="11" speed="3.6" />
+  <enemy name="Mean Machine" category="Statistics" level="4" health="352" minAttack="9" maxAttack="11" speed="3.2" />
+  <enemy name="Variance Vulture" category="Statistics" level="4" health="476" minAttack="9" maxAttack="11" speed="4.0" />
+  <enemy name="Limit Lich" category="Calculus" level="5" health="528" minAttack="9" maxAttack="12" speed="3.8" />
+  <enemy name="Derivative Drake" category="Calculus" level="5" health="449" minAttack="9" maxAttack="12" speed="3.4" />
+  <enemy name="Integral Golem" category="Calculus" level="5" health="607" minAttack="9" maxAttack="12" speed="4.2" />
+  <enemy name="Eigen Phantom" category="Vectors and Matrices" level="5" health="528" minAttack="9" maxAttack="12" speed="3.8" />
+  <enemy name="Matrix Mimic" category="Vectors and Matrices" level="5" health="449" minAttack="9" maxAttack="12" speed="3.4" />
+  <enemy name="Vector Viper" category="Vectors and Matrices" level="5" health="607" minAttack="9" maxAttack="12" speed="4.2" />
+  <enemy name="The Examiner" category="Final Exam" level="6" health="745" minAttack="10" maxAttack="12" speed="4.2" />
+  <enemy name="Unsolved Conjecture" category="Final Exam" level="6" health="633" minAttack="10" maxAttack="12" speed="3.8" />
+  <enemy name="Imaginary Overlord" category="Final Exam" level="6" health="857" minAttack="10" maxAttack="12" speed="4.6" />
+</enemies>

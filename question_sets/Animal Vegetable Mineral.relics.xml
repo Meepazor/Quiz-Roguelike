@@ -18,7 +18,7 @@
   <relic>
     <id>iron_shield</id>
     <name>Tortoise Shell</name>
-    <description>Take 20% less damage</description>
+    <description>Take 10% less damage</description>
   </relic>
   <relic>
     <id>quick_recovery</id>

@@ -571,14 +571,15 @@ class Game:
             if self.hard:
                 hit *= HARD_DAMAGE
             if "iron_shield" in self.relics:
-                hit *= 0.8
+                hit *= 0.9
             if self.power == "brutal":
                 hit *= 1.25
             hit = round(hit * self.rage)
             self.attacks += 1
             if self.power == "leech" and self.attacks % 3 == 0:
-                self.foe_hp = min(self.enemy["health"], self.foe_hp + hit)
-                self.float_text(f"+{hit}", 670, (20, 130, 40))
+                heal = hit * 4  # four times what the attack would have done
+                self.foe_hp = min(self.enemy["health"], self.foe_hp + heal)
+                self.float_text(f"+{heal}", 670, (20, 130, 40))
                 return
             self.hp -= hit
             self.shake = 0.25

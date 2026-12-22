@@ -240,7 +240,7 @@ class Game:
                     self.text("Win a run for 100%", y + 52, 16, x=700, width=180)
             self.hits.append((card, lambda n=name: self.pick(n)))
             if name != RANDOM and known < len(texts):  # added after the card so it gets the click
-                self.button((610, y + 44, 180, 30), f"{len(texts) - known} missing - view",
+                self.button((610, y + 44, 180, 30), f"{len(texts) - known} questions missing",
                             lambda n=name: self.show_missing(n), size=16)
         self.text("Quiz Roguelike", 24, 40)
         self.text("Choose a question set to start a new run", 80, 20)

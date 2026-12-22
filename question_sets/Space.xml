@@ -635,7 +635,7 @@
         <plusAttack>0</plusAttack>
         <plusHealth>2</plusHealth>
         <stunTime>0</stunTime>
-        <questionText>What does a light-year measure?</questionText>
+        <questionText>What kind of quantity is a light-year?</questionText>
         <answerList>
           <answer>Distance</answer>
           <answer>Time</answer>

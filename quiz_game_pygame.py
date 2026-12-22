@@ -9,17 +9,25 @@ from pathlib import Path
 import pygame
 
 HERE = Path(__file__).parent
-LOG = HERE / "progress_log_pygame.txt"
+LOGS = HERE / "logs"  # progress files, kept out of git
+LOG = LOGS / "progress_log_pygame.txt"
 
 # ---------- data ----------
 # Sets are question_sets/<Name>.xml, with optional <Name>.enemies.xml and <Name>.relics.xml
 # Sets without their own relics file use General Knowledge.relics.xml
 # A relic's <id> picks its effect in the code; <name> and <description> are only displayed
 OLD_LOGS = {"General Knowledge": "progress_log_pygame.txt", "World War II": "progress_log_pygame_ww2.txt"}
+RANDOM = "TRUE RANDOM"  # mixes categories from every set; unlocked by winning any set
 # health, min attack, max attack, speed per level, for sets without enemies
 STATS = {1: (134,5,8,2.4), 2: (195,6,8,2.8), 3: (254,7,9,3.0), 4: (360,8,10,3.6), 5: (459,8,11,3.8), 6: (648,9,11,4.2)}
 def log_path(name):
-    return HERE / OLD_LOGS.get(name, f"progress_log_pygame_{name}.txt")
+    return LOGS / OLD_LOGS.get(name, f"progress_log_pygame_{name}.txt")
+
+def move_old_logs():  # progress files used to sit next to the game
+    LOGS.mkdir(exist_ok=True)
+    for old in HERE.glob("progress_log_pygame*.txt"):
+        if not (LOGS / old.name).exists():
+            old.rename(LOGS / old.name)
 
 def find_sets():
     sets, bad = {}, []
@@ -117,6 +125,7 @@ WHITE, BLACK, GREY, BG = (255,255,255), (20,20,20), (185,185,185), (242,242,238)
 
 class Game:
     def __init__(self):
+        move_old_logs()
         pygame.mixer.pre_init(44100, -16, 1, 512)
         pygame.init()
         self.sounds, self.muted = make_sounds(), False
@@ -126,7 +135,7 @@ class Game:
         self.sets, self.bad = find_sets()
         self.max_scroll, self.floats, self.shake = 0, [], 0
         self.hits, self.view, self.scroll = [], self.title, 0
-        self.page = 0
+        self.page, self.pages = 0, 1
 
     def play(self, name):
         if not self.muted and name in self.sounds:
@@ -168,28 +177,36 @@ class Game:
     def title(self):
         global LOG
         per_page = 5
-        pages = max(1, (len(self.sets) + per_page - 1) // per_page)
-        shown = list(self.sets.items())[self.page * per_page:(self.page + 1) * per_page]
-        for i, (name, (cats, _, _)) in enumerate(shown):
+        names = list(self.sets) + ([RANDOM] if self.random_unlocked() else [])  # random is last
+        self.pages = pages = max(1, (len(names) + per_page - 1) // per_page)
+        for i, name in enumerate(names[self.page * per_page:(self.page + 1) * per_page]):
             y = 134 + i * 94
             LOG = log_path(name)
             answered, wins, losses = read_log()
-            texts = [q["text"] for c in cats for q in c["questions"]]
+            sets = self.sets.values() if name == RANDOM else [self.sets[name]]
+            stripes = [cats[0]["colour"] for cats, _, _ in sets]
+            texts = [] if name == RANDOM else [q["text"] for c in self.sets[name][0] for q in c["questions"]]
             known = sum(t in answered for t in texts)
-            done = wins and known == len(texts)
+            done = wins and texts and known == len(texts)
             card = pygame.Rect(100, y, 700, 82)
             hover = card.collidepoint(pygame.mouse.get_pos())
             pygame.draw.rect(self.screen, (226, 232, 244) if hover else WHITE, card, border_radius=10)
             pygame.draw.rect(self.screen, (60, 70, 90) if hover else GREY, card, 2, border_radius=10)
-            pygame.draw.rect(self.screen, cats[0]["colour"], (112, y + 12, 10, 58), border_radius=5)
+            for j, colour in enumerate(stripes):  # several colours for the random mix
+                pygame.draw.rect(self.screen, colour, (112, y + 12 + j * 58 // len(stripes), 10,
+                                 (j + 1) * 58 // len(stripes) - j * 58 // len(stripes)))
             self.text(name, y + 12, 28, x=140, width=440, centre=False)
             self.text(f"Won {wins}  |  Lost {losses}", y + 18, 16, x=700, width=180)
-            pygame.draw.rect(self.screen, GREY, (140, y + 58, 440, 8), border_radius=4)
-            if known:
-                pygame.draw.rect(self.screen, (40, 150, 70),
-                                 (140, y + 58, 440 * known // len(texts), 8), border_radius=4)
-            self.text("100% COMPLETE" if done else f"Answered {known}/{len(texts)}", y + 52, 16,
-                      (20, 130, 40) if done else BLACK, x=700, width=180)
+            if name == RANDOM:
+                self.text("A different mix of categories from every set each run", y + 52, 16,
+                          x=140, width=440, centre=False)
+            else:
+                pygame.draw.rect(self.screen, GREY, (140, y + 58, 440, 8), border_radius=4)
+                if known:
+                    pygame.draw.rect(self.screen, (40, 150, 70),
+                                     (140, y + 58, 440 * known // len(texts), 8), border_radius=4)
+                self.text("100% COMPLETE" if done else f"Answered {known}/{len(texts)}", y + 52, 16,
+                          (20, 130, 40) if done else BLACK, x=700, width=180)
             self.hits.append((card, lambda n=name: self.choose(n)))
         self.text("Quiz Roguelike", 24, 40)
         self.text("Choose a question set to start a new run", 80, 20)
@@ -203,10 +220,27 @@ class Game:
     def turn(self, step):
         self.page += step
 
+    def random_unlocked(self):
+        return any(line.startswith("RUN WON")
+                   for name in self.sets if log_path(name).exists()
+                   for line in log_path(name).read_text(encoding="utf-8").splitlines())
+
+    def random_set(self):
+        cats, enemies = [], []
+        for level in sorted({c["level"] for s in self.sets.values() for c in s[0]}):
+            pool = [(c, s[1]) for s in self.sets.values() for c in s[0] if c["level"] == level]
+            usual = max(sum(c["level"] == level for c in s[0]) for s in self.sets.values())
+            for c, foes in random.sample(pool, min(usual + 1, len(pool))):
+                cats.append(c)
+                enemies += [e for e in foes if e["category"] == c["id"]]
+        relics = [s[2] for n, s in sorted(self.sets.items(), key=lambda i: i[0] != "General Knowledge") if s[2]]
+        return cats, enemies, relics[0] if relics else {}
+
     def choose(self, name):
         global LOG
         LOG = log_path(name)
-        self.cats, self.enemies, self.relic_info = self.sets[name]
+        self.cats, self.enemies, self.relic_info = (
+            self.random_set() if name == RANDOM else self.sets[name])
         self.history = history()
         self.new_run()
 
@@ -227,7 +261,8 @@ class Game:
             self.text(f"Level {lv}", 110, x=x)
             group = [c for c in self.cats if c["level"] == lv]
             for j, c in enumerate(group):
-                y = int(350 + (j - (len(group) - 1) / 2) * 130)
+                gap = min(130, 360 // max(len(group) - 1, 1))
+                y = int(350 + (j - (len(group) - 1) / 2) * gap)
                 open_ = lv == level and c not in self.visited
                 pygame.draw.circle(self.screen, c["colour"], (x, y), 35)
                 pygame.draw.circle(self.screen, BLACK, (x, y), 35, 5 if open_ else 1)
@@ -287,8 +322,8 @@ class Game:
             self.start_fight()
 
     def shop(self):
-        # up to 3x the size of the set's first category
-        self.need = min(3 * len(self.cats[0]["questions"]), sum(len(c["questions"]) for c in self.visited))
+        # up to 3x the size of the first category played
+        self.need = min(3 * len(self.visited[0]["questions"]), sum(len(c["questions"]) for c in self.visited))
         # scrolling list first, header drawn over it
         top, y = 215, 225 - self.scroll
         for c in self.visited:
@@ -542,7 +577,7 @@ class Game:
             self.scroll = max(0, min(self.max_scroll, self.scroll - e.y * 40))
         elif e.type == pygame.KEYDOWN and self.view == self.title and e.key in (pygame.K_LEFT, pygame.K_RIGHT):
             step = 1 if e.key == pygame.K_RIGHT else -1
-            if 0 <= self.page + step <= (len(self.sets) - 1) // 5:
+            if 0 <= self.page + step < self.pages:
                 self.turn(step)
         elif e.type == pygame.KEYDOWN and e.key == pygame.K_m:
             self.muted = not self.muted

@@ -423,10 +423,10 @@ class Game:
         self.text(f"Shop: {self.points} skill point(s)", 10, 28)
         skills = [("atk", f"Attack +3 (now {self.atk * 3})"),
                   ("hp_up", f"Health +15 (now {100 + self.hp_up * 15})"),
-                  ("rand_up", f"Random -5% (now {25 - self.rand_up * 5}%)"),
+                  ("rand_up", f"Random -5% (now {20 - self.rand_up * 5}%)"),
                   ("init_up", f"Initiative +1s (now {self.init_up}s)")]
         for i, (attr, label) in enumerate(skills):
-            on = self.points > 0 and not (attr == "rand_up" and self.rand_up >= 5)
+            on = self.points > 0 and not (attr == "rand_up" and self.rand_up >= 4)
             self.button((20 + i * 218, 50, 206, 44), label, lambda a=attr: self.upgrade(a), size=16, on=on)
         self.text(f"Selected {len(self.selected)}/{self.need}  (scroll for more)" + (f"  |  BOSS: {self.boss['desc']}" if self.boss else ""), 142,
                   16 if self.boss else 20)
@@ -466,7 +466,7 @@ class Game:
 
     def next_question(self):
         unlocked = [q for c in self.visited for q in c["questions"]]
-        chance = 0.25 - 0.05 * self.rand_up
+        chance = 0.20 - 0.05 * self.rand_up
         roll = random.random()
         wild = WILD_CHANCE if self.wild else 0  # fixed, comes out of the non-random share
         if roll < chance:
@@ -618,7 +618,7 @@ class Game:
         self.text(self.q["text"], 240, 20, WHITE, width=780)
         step = min(72, 260 // len(self.options))  # squeeze to fit more than 3 answers
         for i, a in enumerate(self.options):
-            self.button((150, 340 + i * step, 600, min(60, step - 6)), f"{i + 1}. {a}",
+            self.button((150, 340 + i * step, 600, min(60, step - 6)), f"{a}",
                         lambda i=i: self.answer(i), on=self.my_stun <= 0)
         if self.relics:
             self.text("Relics: " + ", ".join(sorted(self.relic_info[r][0] for r in self.relics)), 600, 16, width=660)

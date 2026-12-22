@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<enemies>
+  <enemy name="Air Raid Siren" category="War Basics" level="1" health="135" minAttack="5" maxAttack="8" speed="2.4" />
+  <enemy name="Barbed Wire" category="War Basics" level="1" health="114" minAttack="5" maxAttack="8" speed="2.1" />
+  <enemy name="Sea Mine" category="War Basics" level="1" health="154" minAttack="5" maxAttack="8" speed="2.7" />
+  <enemy name="Propaganda Machine" category="Wartime Leaders" level="2" health="195" minAttack="6" maxAttack="8" speed="2.8" />
+  <enemy name="Loudspeaker" category="Wartime Leaders" level="2" health="165" minAttack="6" maxAttack="8" speed="2.5" />
+  <enemy name="Iron Censor" category="Wartime Leaders" level="2" health="225" minAttack="6" maxAttack="8" speed="3.1" />
+  <enemy name="Empty Larder" category="The Home Front" level="2" health="195" minAttack="6" maxAttack="8" speed="2.8" />
+  <enemy name="Blackout" category="The Home Front" level="2" health="165" minAttack="6" maxAttack="8" speed="2.5" />
+  <enemy name="Black Marketeer" category="The Home Front" level="2" health="225" minAttack="6" maxAttack="8" speed="3.1" />
+  <enemy name="Panzer Column" category="Blitzkrieg 1939-40" level="2" health="195" minAttack="6" maxAttack="8" speed="2.8" />
+  <enemy name="Dive Bomber" category="Blitzkrieg 1939-40" level="2" health="165" minAttack="6" maxAttack="8" speed="2.5" />
+  <enemy name="Motorised Vanguard" category="Blitzkrieg 1939-40" level="2" health="225" minAttack="6" maxAttack="8" speed="3.1" />
+  <enemy name="Bomber Formation" category="Battle of Britain" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" />
+  <enemy name="Fighter Escort" category="Battle of Britain" level="3" health="216" minAttack="7" maxAttack="9" speed="2.7" />
+  <enemy name="Night Raider" category="Battle of Britain" level="3" health="292" minAttack="7" maxAttack="9" speed="3.4" />
+  <enemy name="U-boat Wolfpack" category="War at Sea" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" />
+  <enemy name="Pocket Battleship" category="War at Sea" level="3" health="216" minAttack="7" maxAttack="9" speed="2.7" />
+  <enemy name="Torpedo" category="War at Sea" level="3" health="292" minAttack="7" maxAttack="9" speed="3.4" />
+  <enemy name="Russian Winter" category="The Eastern Front" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" />
+  <enemy name="Siege Gun" category="The Eastern Front" level="3" health="216" minAttack="7" maxAttack="9" speed="2.7" />
+  <enemy name="Tiger Tank" category="The Eastern Front" level="3" health="292" minAttack="7" maxAttack="9" speed="3.4" />
+  <enemy name="Desert Storm Front" category="North Africa and Italy" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" />
+  <enemy name="Minefield" category="North Africa and Italy" level="4" health="306" minAttack="8" maxAttack="10" speed="3.2" />
+  <enemy name="Mountain Fortress" category="North Africa and Italy" level="4" health="414" minAttack="8" maxAttack="10" speed="3.9" />
+  <enemy name="Zero Squadron" category="The Pacific War" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" />
+  <enemy name="Jungle Ambush" category="The Pacific War" level="4" health="306" minAttack="8" maxAttack="10" speed="3.2" />
+  <enemy name="Carrier Strike" category="The Pacific War" level="4" health="414" minAttack="8" maxAttack="10" speed="3.9" />
+  <enemy name="Cipher Machine" category="Codes and Intelligence" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" />
+  <enemy name="Double Agent" category="Codes and Intelligence" level="4" health="306" minAttack="8" maxAttack="10" speed="3.2" />
+  <enemy name="Coded Signal" category="Codes and Intelligence" level="4" health="414" minAttack="8" maxAttack="10" speed="3.9" />
+  <enemy name="Atlantic Wall" category="D-Day to Victory" level="5" health="459" minAttack="8" maxAttack="11" speed="3.8" />
+  <enemy name="Coastal Battery" category="D-Day to Victory" level="5" health="390" minAttack="8" maxAttack="11" speed="3.5" />
+  <enemy name="Ardennes Offensive" category="D-Day to Victory" level="5" health="528" minAttack="8" maxAttack="11" speed="4.2" />
+  <enemy name="Prejudice" category="Holocaust and Justice" level="5" health="459" minAttack="8" maxAttack="11" speed="3.8" />
+  <enemy name="Denial" category="Holocaust and Justice" level="5" health="390" minAttack="8" maxAttack="11" speed="3.5" />
+  <enemy name="Forgetting" category="Holocaust and Justice" level="5" health="528" minAttack="8" maxAttack="11" speed="4.2" />
+  <enemy name="Broken Pact" category="Wartime Diplomacy" level="6" health="648" minAttack="9" maxAttack="11" speed="4.2" />
+  <enemy name="Secret Protocol" category="Wartime Diplomacy" level="6" health="551" minAttack="9" maxAttack="11" speed="3.9" />
+  <enemy name="Deadlocked Summit" category="Wartime Diplomacy" level="6" health="745" minAttack="9" maxAttack="11" speed="4.6" />
+</enemies>

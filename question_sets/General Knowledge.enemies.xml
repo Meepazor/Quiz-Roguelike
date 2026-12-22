@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<enemies>
+  <enemy name="Angry Bull" category="Farm Animals" level="1" health="135" minAttack="5" maxAttack="8" speed="2.4" />
+  <enemy name="Rogue Ram" category="Farm Animals" level="1" health="114" minAttack="5" maxAttack="8" speed="2.1" />
+  <enemy name="Muddy Boar" category="Farm Animals" level="1" health="154" minAttack="5" maxAttack="8" speed="2.7" />
+  <enemy name="Sandstorm Djinn" category="World Geography" level="2" health="195" minAttack="6" maxAttack="8" speed="2.8" />
+  <enemy name="Lost Cartographer" category="World Geography" level="2" health="165" minAttack="6" maxAttack="8" speed="2.5" />
+  <enemy name="Mountain Giant" category="World Geography" level="2" health="225" minAttack="6" maxAttack="8" speed="3.1" />
+  <enemy name="Rampant Virus" category="The Human Body" level="2" health="195" minAttack="6" maxAttack="8" speed="2.8" />
+  <enemy name="Bone Golem" category="The Human Body" level="2" health="165" minAttack="6" maxAttack="8" speed="2.5" />
+  <enemy name="Rogue Antibody" category="The Human Body" level="2" health="225" minAttack="6" maxAttack="8" speed="3.1" />
+  <enemy name="Restless Mummy" category="Ancient Civilisations" level="2" health="195" minAttack="6" maxAttack="8" speed="2.8" />
+  <enemy name="Iron Centurion" category="Ancient Civilisations" level="2" health="165" minAttack="6" maxAttack="8" speed="2.5" />
+  <enemy name="Jaguar Warrior" category="Ancient Civilisations" level="2" health="225" minAttack="6" maxAttack="8" speed="3.1" />
+  <enemy name="Gravity Wraith" category="Physics" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" />
+  <enemy name="Static Sprite" category="Physics" level="3" health="216" minAttack="7" maxAttack="9" speed="2.7" />
+  <enemy name="Entropy Beast" category="Physics" level="3" health="292" minAttack="7" maxAttack="9" speed="3.4" />
+  <enemy name="Tragic Phantom" category="Literature" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" />
+  <enemy name="Plot Twister" category="Literature" level="3" health="216" minAttack="7" maxAttack="9" speed="2.7" />
+  <enemy name="Inkblot Horror" category="Literature" level="3" health="292" minAttack="7" maxAttack="9" speed="3.4" />
+  <enemy name="Acid Slime" category="Chemistry" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" />
+  <enemy name="Unstable Isotope" category="Chemistry" level="3" health="216" minAttack="7" maxAttack="9" speed="2.7" />
+  <enemy name="Mad Alchemist" category="Chemistry" level="3" health="292" minAttack="7" maxAttack="9" speed="3.4" />
+  <enemy name="Leviathan" category="Political Philosophy" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" />
+  <enemy name="Scheming Oligarch" category="Political Philosophy" level="4" health="306" minAttack="8" maxAttack="10" speed="3.2" />
+  <enemy name="Silver-tongued Demagogue" category="Political Philosophy" level="4" health="414" minAttack="8" maxAttack="10" speed="3.9" />
+  <enemy name="Comet Serpent" category="Astronomy" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" />
+  <enemy name="Red Giant" category="Astronomy" level="4" health="306" minAttack="8" maxAttack="10" speed="3.2" />
+  <enemy name="Void Watcher" category="Astronomy" level="4" health="414" minAttack="8" maxAttack="10" speed="3.9" />
+  <enemy name="Inflation Hydra" category="Economics" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" />
+  <enemy name="Market Bear" category="Economics" level="4" health="306" minAttack="8" maxAttack="10" speed="3.2" />
+  <enemy name="Debt Collector" category="Economics" level="4" health="414" minAttack="8" maxAttack="10" speed="3.9" />
+  <enemy name="Chimera" category="Biology and Genetics" level="5" health="459" minAttack="8" maxAttack="11" speed="3.8" />
+  <enemy name="Mutant Cell" category="Biology and Genetics" level="5" health="390" minAttack="8" maxAttack="11" speed="3.5" />
+  <enemy name="Apex Predator" category="Biology and Genetics" level="5" health="528" minAttack="8" maxAttack="11" speed="4.2" />
+  <enemy name="Infinite Series" category="Advanced Mathematics" level="5" health="459" minAttack="8" maxAttack="11" speed="3.8" />
+  <enemy name="Matrix Sentinel" category="Advanced Mathematics" level="5" health="390" minAttack="8" maxAttack="11" speed="3.5" />
+  <enemy name="Irrational Fiend" category="Advanced Mathematics" level="5" health="528" minAttack="8" maxAttack="11" speed="4.2" />
+  <enemy name="Treaty Breaker" category="International Law" level="6" health="648" minAttack="9" maxAttack="11" speed="4.2" />
+  <enemy name="Grand Arbiter" category="International Law" level="6" health="551" minAttack="9" maxAttack="11" speed="3.9" />
+  <enemy name="The Veto" category="International Law" level="6" health="745" minAttack="9" maxAttack="11" speed="4.6" />
+</enemies>

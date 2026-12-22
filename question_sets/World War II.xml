@@ -1,0 +1,614 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <category>
+    <id>War Basics</id>
+    <colourId r="190" g="60" b="60">War</colourId>
+    <level>1</level>
+    <mainText>The war in Europe began in 1939.&lt;br/&gt;Germany, Italy and Japan were the main Axis powers.&lt;br/&gt;The war ended in 1945.</mainText>
+    <questions>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>In which year did the war begin in Europe?</questionText>
+        <answerList>
+          <answer>1939</answer>
+          <answer>1914</answer>
+          <answer>1945</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which of these was an Axis power?</questionText>
+        <answerList>
+          <answer>Italy</answer>
+          <answer>France</answer>
+          <answer>China</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>In which year did the war end?</questionText>
+        <answerList>
+          <answer>1945</answer>
+          <answer>1939</answer>
+          <answer>1950</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Wartime Leaders</id>
+    <colourId r="60" g="110" b="180">Wartime</colourId>
+    <level>2</level>
+    <mainText>Winston Churchill became British Prime Minister in May 1940.&lt;br/&gt;Franklin D. Roosevelt led the USA until his death in April 1945.&lt;br/&gt;Joseph Stalin led the Soviet Union.</mainText>
+    <questions>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Who became British Prime Minister in May 1940?</questionText>
+        <answerList>
+          <answer>Winston Churchill</answer>
+          <answer>Neville Chamberlain</answer>
+          <answer>Clement Attlee</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Who succeeded Roosevelt as US President?</questionText>
+        <answerList>
+          <answer>Harry Truman</answer>
+          <answer>Dwight Eisenhower</answer>
+          <answer>Herbert Hoover</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Who led the Soviet Union during the war?</questionText>
+        <answerList>
+          <answer>Joseph Stalin</answer>
+          <answer>Vladimir Lenin</answer>
+          <answer>Nikita Khrushchev</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>The Home Front</id>
+    <colourId r="150" g="110" b="60">The</colourId>
+    <level>2</level>
+    <mainText>Food rationing began in Britain in January 1940.&lt;br/&gt;Evacuation moved many children from cities to safer areas.&lt;br/&gt;The Women's Land Army worked on farms.</mainText>
+    <questions>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What limited how much food people could buy?</questionText>
+        <answerList>
+          <answer>Rationing</answer>
+          <answer>Conscription</answer>
+          <answer>Devaluation</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What was moving children out of cities called?</questionText>
+        <answerList>
+          <answer>Evacuation</answer>
+          <answer>Demobilisation</answer>
+          <answer>Internment</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>16</minPower>
+        <maxPower>18</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>Which organisation sent women to work on farms?</questionText>
+        <answerList>
+          <answer>Women's Land Army</answer>
+          <answer>Home Guard</answer>
+          <answer>Royal Observer Corps</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Blitzkrieg 1939-40</id>
+    <colourId r="100" g="100" b="110">Blitzkrieg</colourId>
+    <level>2</level>
+    <mainText>Germany invaded Poland on 1 September 1939.&lt;br/&gt;Blitzkrieg combined fast tanks, infantry and air power.&lt;br/&gt;Over 300,000 Allied troops were evacuated from Dunkirk in 1940.</mainText>
+    <questions>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which country did Germany invade on 1 September 1939?</questionText>
+        <answerList>
+          <answer>Poland</answer>
+          <answer>Belgium</answer>
+          <answer>Norway</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What was the German term for rapid combined attacks?</questionText>
+        <answerList>
+          <answer>Blitzkrieg</answer>
+          <answer>Anschluss</answer>
+          <answer>Lebensraum</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>From which port were Allied troops evacuated in 1940?</questionText>
+        <answerList>
+          <answer>Dunkirk</answer>
+          <answer>Calais</answer>
+          <answer>Cherbourg</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Battle of Britain</id>
+    <colourId r="70" g="150" b="200">Battle</colourId>
+    <level>3</level>
+    <mainText>The Battle of Britain was fought in the air in 1940.&lt;br/&gt;RAF fighters included the Spitfire and Hurricane.&lt;br/&gt;Radar stations gave early warning of raids.</mainText>
+    <questions>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What was the German air force called?</questionText>
+        <answerList>
+          <answer>Luftwaffe</answer>
+          <answer>Wehrmacht</answer>
+          <answer>Kriegsmarine</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>27</minPower>
+        <maxPower>29</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which technology gave early warning of raids?</questionText>
+        <answerList>
+          <answer>Radar</answer>
+          <answer>Sonar</answer>
+          <answer>Satellite</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What was the German bombing campaign on British cities called?</questionText>
+        <answerList>
+          <answer>The Blitz</answer>
+          <answer>The Somme</answer>
+          <answer>The Purge</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>War at Sea</id>
+    <colourId r="30" g="100" b="130">War</colourId>
+    <level>3</level>
+    <mainText>The Battle of the Atlantic was a struggle for supply routes.&lt;br/&gt;German submarines were called U-boats.&lt;br/&gt;Convoys grouped merchant ships under naval escort.</mainText>
+    <questions>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What were German submarines called?</questionText>
+        <answerList>
+          <answer>U-boats</answer>
+          <answer>E-boats</answer>
+          <answer>Q-ships</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is a group of merchant ships under escort called?</questionText>
+        <answerList>
+          <answer>Convoy</answer>
+          <answer>Flotilla</answer>
+          <answer>Armada</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>27</minPower>
+        <maxPower>29</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which German battleship was sunk in May 1941?</questionText>
+        <answerList>
+          <answer>Bismarck</answer>
+          <answer>Tirpitz</answer>
+          <answer>Yamato</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>The Eastern Front</id>
+    <colourId r="140" g="50" b="50">The</colourId>
+    <level>3</level>
+    <mainText>Operation Barbarossa, the invasion of the USSR, began in June 1941.&lt;br/&gt;The siege of Leningrad lasted nearly 900 days.&lt;br/&gt;The German Sixth Army surrendered at Stalingrad in 1943.</mainText>
+    <questions>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What was the codename for the invasion of the USSR?</questionText>
+        <answerList>
+          <answer>Operation Barbarossa</answer>
+          <answer>Operation Sea Lion</answer>
+          <answer>Operation Torch</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which city was besieged for nearly 900 days?</questionText>
+        <answerList>
+          <answer>Leningrad</answer>
+          <answer>Moscow</answer>
+          <answer>Kyiv</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>At which city did the German Sixth Army surrender?</questionText>
+        <answerList>
+          <answer>Stalingrad</answer>
+          <answer>Kursk</answer>
+          <answer>Warsaw</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>North Africa and Italy</id>
+    <colourId r="200" g="160" b="70">North</colourId>
+    <level>4</level>
+    <mainText>Erwin Rommel commanded the Afrika Korps.&lt;br/&gt;Montgomery's Eighth Army won at El Alamein in 1942.&lt;br/&gt;The Allies invaded Sicily in July 1943.</mainText>
+    <questions>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>Who was nicknamed the Desert Fox?</questionText>
+        <answerList>
+          <answer>Erwin Rommel</answer>
+          <answer>Bernard Montgomery</answer>
+          <answer>George Patton</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which 1942 battle was a turning point in Egypt?</questionText>
+        <answerList>
+          <answer>El Alamein</answer>
+          <answer>Tobruk</answer>
+          <answer>Monte Cassino</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>31</minPower>
+        <maxPower>33</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which island did the Allies invade in July 1943?</questionText>
+        <answerList>
+          <answer>Sicily</answer>
+          <answer>Malta</answer>
+          <answer>Crete</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>The Pacific War</id>
+    <colourId r="50" g="140" b="120">The</colourId>
+    <level>4</level>
+    <mainText>Japan attacked Pearl Harbor on 7 December 1941.&lt;br/&gt;The Battle of Midway in 1942 was a major US victory.&lt;br/&gt;Atomic bombs were dropped on Hiroshima and then Nagasaki in 1945.</mainText>
+    <questions>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which US base was attacked on 7 December 1941?</questionText>
+        <answerList>
+          <answer>Pearl Harbor</answer>
+          <answer>Guam</answer>
+          <answer>San Diego</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>Which 1942 battle cost Japan four aircraft carriers?</questionText>
+        <answerList>
+          <answer>Midway</answer>
+          <answer>Coral Sea</answer>
+          <answer>Leyte Gulf</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which city was hit by the first atomic bomb used in war?</questionText>
+        <answerList>
+          <answer>Hiroshima</answer>
+          <answer>Nagasaki</answer>
+          <answer>Tokyo</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Codes and Intelligence</id>
+    <colourId r="110" g="80" b="160">Codes</colourId>
+    <level>4</level>
+    <mainText>German forces used the Enigma cipher machine.&lt;br/&gt;British codebreakers worked at Bletchley Park.&lt;br/&gt;Alan Turing helped design the Bombe to break Enigma.</mainText>
+    <questions>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which German cipher machine was broken by the Allies?</questionText>
+        <answerList>
+          <answer>Enigma</answer>
+          <answer>Colossus</answer>
+          <answer>Purple</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>31</minPower>
+        <maxPower>33</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Where did British codebreakers work?</questionText>
+        <answerList>
+          <answer>Bletchley Park</answer>
+          <answer>Whitehall</answer>
+          <answer>Porton Down</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>Which mathematician helped design the Bombe?</questionText>
+        <answerList>
+          <answer>Alan Turing</answer>
+          <answer>John von Neumann</answer>
+          <answer>Charles Babbage</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>D-Day to Victory</id>
+    <colourId r="80" g="140" b="70">D-Day</colourId>
+    <level>5</level>
+    <mainText>The Normandy landings took place on 6 June 1944.&lt;br/&gt;Operation Overlord was the codename for the invasion of Normandy.&lt;br/&gt;VE Day was 8 May 1945.</mainText>
+    <questions>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>On what date was D-Day?</questionText>
+        <answerList>
+          <answer>6 June 1944</answer>
+          <answer>8 May 1945</answer>
+          <answer>1 September 1944</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>28</minPower>
+        <maxPower>30</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What was the codename for the invasion of Normandy?</questionText>
+        <answerList>
+          <answer>Operation Overlord</answer>
+          <answer>Operation Market Garden</answer>
+          <answer>Operation Dynamo</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>30</minPower>
+        <maxPower>32</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which German offensive began in December 1944?</questionText>
+        <answerList>
+          <answer>Battle of the Bulge</answer>
+          <answer>Battle of Kursk</answer>
+          <answer>Battle of the Marne</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Holocaust and Justice</id>
+    <colourId r="90" g="90" b="90">Holocaust</colourId>
+    <level>5</level>
+    <mainText>The Holocaust was the murder of six million Jews by Nazi Germany and its collaborators.&lt;br/&gt;Auschwitz-Birkenau was the largest Nazi camp complex.&lt;br/&gt;Major Nazi leaders were tried at Nuremberg from 1945.</mainText>
+    <questions>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>Approximately how many Jews were murdered in the Holocaust?</questionText>
+        <answerList>
+          <answer>Six million</answer>
+          <answer>One million</answer>
+          <answer>Two million</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What was the largest Nazi camp complex?</questionText>
+        <answerList>
+          <answer>Auschwitz-Birkenau</answer>
+          <answer>Dachau</answer>
+          <answer>Bergen-Belsen</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>35</minPower>
+        <maxPower>37</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Where were major Nazi leaders tried after the war?</questionText>
+        <answerList>
+          <answer>Nuremberg</answer>
+          <answer>Geneva</answer>
+          <answer>The Hague</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Wartime Diplomacy</id>
+    <colourId r="170" g="120" b="40">Wartime</colourId>
+    <level>6</level>
+    <mainText>The Molotov-Ribbentrop Pact was signed in August 1939.&lt;br/&gt;The Atlantic Charter of 1941 set out Allied aims.&lt;br/&gt;Churchill, Roosevelt and Stalin met at Tehran in 1943 and Yalta in 1945.</mainText>
+    <questions>
+      <question>
+        <minPower>28</minPower>
+        <maxPower>30</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>Which 1939 pact joined Germany and the USSR in non-aggression?</questionText>
+        <answerList>
+          <answer>Molotov-Ribbentrop Pact</answer>
+          <answer>Munich Agreement</answer>
+          <answer>Tripartite Pact</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>30</minPower>
+        <maxPower>32</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which 1941 statement set out Anglo-American war aims?</questionText>
+        <answerList>
+          <answer>Atlantic Charter</answer>
+          <answer>Balfour Declaration</answer>
+          <answer>Truman Doctrine</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>30</minPower>
+        <maxPower>32</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Where did the Big Three first meet together?</questionText>
+        <answerList>
+          <answer>Tehran</answer>
+          <answer>Yalta</answer>
+          <answer>Potsdam</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+</root>

@@ -1,0 +1,524 @@
+"""Quiz Roguelike, pygame version. Run: python quiz_game_pygame.py"""
+import math
+import random
+import xml.etree.ElementTree as ET
+from array import array
+from datetime import datetime
+from pathlib import Path
+
+import pygame
+
+HERE = Path(__file__).parent
+LOG = HERE / "progress_log_pygame.txt"
+
+# ---------- data ----------
+# Sets are question_sets/<Name>.xml, with optional <Name>.enemies.xml
+OLD_LOGS = {"General Knowledge": "progress_log_pygame.txt", "World War II": "progress_log_pygame_ww2.txt"}
+# health, min attack, max attack, speed per level, for sets without enemies
+STATS = {1: (134,5,8,2.4), 2: (195,6,8,2.8), 3: (254,7,9,3.0), 4: (360,8,10,3.6), 5: (459,8,11,3.8), 6: (648,9,11,4.2)}
+RELICS = {"Second Chance": "your first wrong answer each fight does not stun",
+          "Combo Charm": "every 3rd correct answer in a row does double damage",
+          "Vampire Fang": "heal 1 for each correct answer",
+          "Iron Shield": "take 20% less damage",
+          "Quick Recovery": "wrong answers stun for half as long",
+          "Opening Strike": "first correct answer each fight does +25 damage"}
+
+def log_path(name):
+    return HERE / OLD_LOGS.get(name, f"progress_log_pygame_{name}.txt")
+
+def find_sets():
+    sets, bad = {}, []
+    for f in sorted((HERE / "question_sets").glob("*.xml")):
+        if f.name.endswith(".enemies.xml"):
+            continue
+        try:
+            cats = load_categories(f)
+            assert cats and all(c["questions"] for c in cats)
+            ef = f.with_name(f.stem + ".enemies.xml")
+            sets[f.stem] = (cats, load_enemies(ef) if ef.exists() else [])
+        except Exception as error:
+            print(f"Skipped {f.name}: {error!r}")
+            bad.append(f.name)
+    return sets, bad
+
+def history():  # question text -> [times right, times wrong]
+    out = {}
+    for line in LOG.read_text(encoding="utf-8").splitlines() if LOG.exists() else []:
+        part = line.split("\t")
+        if part[0] in ("CORRECT", "WRONG"):
+            out.setdefault(part[2], [0, 0])[part[0] == "WRONG"] += 1
+    return out
+
+def load_categories(filename):
+    cats = []
+    for c in ET.parse(HERE / filename).getroot().findall("category"):
+        col = c.find("colourId")
+        cat = {"id": c.findtext("id"), "level": min(max(int(c.findtext("level")), 1), 6),
+               "colour": "#%02x%02x%02x" % tuple(int(col.get(k)) for k in "rgb"),
+               "text": c.findtext("mainText").replace("<br/>", "\n\n"), "questions": []}
+        for q in c.find("questions"):
+            data = {k: int(q.findtext(k)) for k in
+                    ("minPower", "maxPower", "plusAttack", "plusHealth", "stunTime")}
+            data.update(text=q.findtext("questionText"), cat=cat,
+                        answers=[a.text for a in q.find("answerList")])  # first is correct
+            cat["questions"].append(data)
+        cats.append(cat)
+    return cats
+
+def load_enemies(filename):
+    out = []
+    for e in ET.parse(HERE / filename).getroot():
+        d = dict(e.attrib)
+        for k in ("level", "minAttack", "maxAttack", "health"):
+            d[k] = int(d[k])
+        d["speed"] = float(d["speed"])
+        out.append(d)
+    return out
+
+def log(line):
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+def read_log():
+    lines = LOG.read_text(encoding="utf-8").splitlines() if LOG.exists() else []
+    answered = {l.split("\t")[2] for l in lines if l.startswith("CORRECT\t")}
+    wins = sum(l.startswith("RUN WON") for l in lines)
+    losses = sum(l.startswith("RUN LOST") for l in lines)
+    return answered, wins, losses
+
+# ---------- sound ----------
+# name: list of (frequency in Hz, seconds), played one after another
+SOUNDS = {"click": [(600, .04)], "upgrade": [(523, .07), (784, .12)],
+          "correct": [(660, .08), (990, .12)], "wrong": [(200, .15), (140, .25)],
+          "hit": [(110, .12)], "win": [(523, .1), (659, .1), (784, .1), (1047, .3)],
+          "lose": [(392, .2), (311, .2), (196, .45)]}
+VOLUME = 0.25  # 0 to 1
+
+def make_sounds():
+    if not pygame.mixer.get_init():  # no audio device: play silently
+        return {}
+    rate, _, channels = pygame.mixer.get_init()
+    out = {}
+    for name, notes in SOUNDS.items():
+        samples = array("h")
+        for freq, secs in notes:
+            n = int(rate * secs)
+            for i in range(n):
+                fade = min(1, i / 100, (n - i) / n * 2)  # avoids clicks
+                value = int(32767 * VOLUME * fade * math.sin(2 * math.pi * freq * i / rate))
+                samples.extend([value] * channels)
+        out[name] = pygame.mixer.Sound(buffer=samples.tobytes())
+    return out
+
+WHITE, BLACK, GREY, BG = (255,255,255), (20,20,20), (185,185,185), (242,242,238)
+
+class Game:
+    def __init__(self):
+        pygame.mixer.pre_init(44100, -16, 1, 512)
+        pygame.init()
+        self.sounds, self.muted = make_sounds(), False
+        pygame.display.set_caption("Quiz Roguelike (pygame)")
+        self.screen = pygame.display.set_mode((900, 650))
+        self.fonts = {s: pygame.font.SysFont("arial", s) for s in (16, 20, 28, 40)}
+        self.sets, self.bad = find_sets()
+        self.max_scroll, self.floats, self.shake = 0, [], 0
+        self.hits, self.view, self.scroll = [], self.title, 0
+
+    def play(self, name):
+        if not self.muted and name in self.sounds:
+            self.sounds[name].play()
+
+    def wrap(self, text, size, width):
+        lines = []
+        for para in text.split("\n"):
+            line = ""
+            for word in para.split():
+                test = f"{line} {word}".strip()
+                if line and self.fonts[size].size(test)[0] > width:
+                    lines.append(line)
+                    line = word
+                else:
+                    line = test
+            lines.append(line)
+        return lines
+
+    def text(self, text, y, size=20, colour=BLACK, x=450, width=840, centre=True):
+        for line in self.wrap(text, size, width):
+            img = self.fonts[size].render(line, True, colour)
+            self.screen.blit(img, img.get_rect(midtop=(x, y)) if centre else (x, y))
+            y += size + 6
+        return y
+
+    def button(self, rect, label, action, colour=(60,70,90), size=20, on=True):
+        r = pygame.Rect(rect)
+        pygame.draw.rect(self.screen, colour if on else GREY, r, border_radius=8)
+        lines = self.wrap(label, size, r.w - 16)
+        self.text(label, r.centery - len(lines) * (size + 6) // 2 + 2, size, WHITE, r.centerx, r.w - 16)
+        if on:
+            self.hits.append((r, action))
+
+    def go(self, view):
+        self.view, self.scroll, self.confirm, self.max_scroll = view, 0, False, 0
+
+    # --- screens ---
+    def title(self):
+        global LOG
+        self.text("Quiz Roguelike", 40, 40)
+        self.text("Choose a question set to start a new run", 110, 28)
+        if self.bad:
+            self.text("Could not load: " + ", ".join(self.bad), 148, 16)
+        for i, (name, (cats, _)) in enumerate(self.sets.items()):
+            y = 180 + i * 100 - self.scroll
+            if y < 180:
+                continue
+            LOG = log_path(name)
+            answered, wins, losses = read_log()
+            texts = [q["text"] for c in cats for q in c["questions"]]
+            known = sum(t in answered for t in texts)
+            done = "   100% COMPLETE" if wins and known == len(texts) else ""
+            self.button((250, y, 400, 50), name, lambda n=name: self.choose(n), size=28)
+            self.text(f"Won: {wins}   Lost: {losses}   Answered: {known}/{len(texts)}{done}", y + 58, 16)
+        self.max_scroll = max(0, len(self.sets) * 100 - 450)
+
+    def choose(self, name):
+        global LOG
+        LOG = log_path(name)
+        self.cats, self.enemies = self.sets[name]
+        self.history = history()
+        self.new_run()
+
+    def new_run(self):
+        self.visited, self.selected = [], []
+        self.relics = set()
+        self.points = self.atk = self.hp_up = self.rand_up = self.init_up = 0
+        log(f"RUN STARTED\t{datetime.now():%Y-%m-%d %H:%M}")
+        self.go(self.map)
+
+    def map(self):
+        level = min(c["level"] for c in self.cats if c not in self.visited)
+        self.text(f"Map: choose a level {level} category", 20, 28)
+        levels = sorted({c["level"] for c in self.cats})
+        for i, lv in enumerate(levels):
+            x = 100 + i * 140
+            self.text(f"Level {lv}", 110, x=x)
+            group = [c for c in self.cats if c["level"] == lv]
+            for j, c in enumerate(group):
+                y = int(350 + (j - (len(group) - 1) / 2) * 130)
+                open_ = lv == level and c not in self.visited
+                pygame.draw.circle(self.screen, c["colour"], (x, y), 35)
+                pygame.draw.circle(self.screen, BLACK, (x, y), 35, 5 if open_ else 1)
+                if c in self.visited:
+                    pygame.draw.lines(self.screen, WHITE, False, [(x-15, y), (x-4, y+12), (x+17, y-13)], 6)
+                r = pygame.Rect(x - 35, y - 35, 70, 70)
+                if r.collidepoint(pygame.mouse.get_pos()):
+                    self.text(c["id"], 60)
+                if open_:
+                    self.hits.append((r, lambda c=c: self.enter(c)))
+
+    def enter(self, cat):
+        self.cat = cat
+        self.visited.append(cat)
+        self.go(self.info)
+
+    def info(self):
+        pygame.draw.rect(self.screen, self.cat["colour"], (0, 30, 900, 60))
+        self.text(self.cat["id"], 44, 28, WHITE)
+        self.text(self.cat["text"], 140)
+        if len(self.visited) == 1:  # no shop on the first level
+            self.button((350, 500, 200, 50), "Fight!", self.first_fight)
+        else:
+            self.button((350, 500, 200, 50), "Go to shop", self.open_shop)
+
+    def first_fight(self):
+        self.selected = list(self.cat["questions"])
+        self.start_fight()
+
+    def open_shop(self):
+        left = [r for r in RELICS if r not in self.relics]
+        self.offer = random.choice(left) if left else None
+        self.go(self.shop)
+
+    def buy(self):
+        self.relics.add(self.offer)
+        self.offer = None
+        self.points -= 1
+        self.play("upgrade")
+
+    def upgrade(self, attr):
+        setattr(self, attr, getattr(self, attr) + 1)
+        self.points -= 1
+        self.play("upgrade")
+        self.confirm = False
+
+    def toggle(self, q):
+        if q in self.selected:
+            self.selected.remove(q)
+        elif len(self.selected) < self.need:
+            self.selected.append(q)
+
+    def try_fight(self):
+        if self.points and not self.confirm:
+            self.confirm = True
+        else:
+            self.start_fight()
+
+    def shop(self):
+        self.need = min(9, sum(len(c["questions"]) for c in self.visited))
+        # scrolling list first, header drawn over it
+        top, y = 215, 225 - self.scroll
+        for c in self.visited:
+            y = self.text(f"{c['id']}", y, 28, c["colour"], 30, 830, False)
+            y = self.text(c["text"], y, 16, BLACK, 30, 830, False) + 8
+            for q in c["questions"]:
+                extras = "".join(f", {lbl} {q[k]}" for k, lbl in
+                                 (("plusAttack", "+attack"), ("plusHealth", "+health"),
+                                  ("stunTime", "stun")) if q[k])
+                label = f"{q['text']}  [{q['minPower']}-{q['maxPower']} dmg{extras}]"
+                lines = self.wrap(label, 16, 780)
+                r = pygame.Rect(30, y, 840, len(lines) * 22 + 12)
+                pygame.draw.rect(self.screen, c["colour"], r, border_radius=6)
+                tick = pygame.Rect(40, r.centery - 9, 18, 18)
+                pygame.draw.rect(self.screen, WHITE, tick, 0 if q in self.selected else 2)
+                if q in self.selected:
+                    pygame.draw.lines(self.screen, BLACK, False,
+                                      [(tick.x+3, tick.y+9), (tick.x+7, tick.y+14), (tick.x+15, tick.y+4)], 3)
+                self.text(label, y + 8, 16, WHITE, 70, 780, False)
+                if r.bottom > top:
+                    self.hits.append((r.clip((0, top, 900, 650 - top)), lambda q=q: self.toggle(q)))
+                y = r.bottom + 6
+        self.max_scroll = max(0, y + self.scroll - 640)
+        pygame.draw.rect(self.screen, BG, (0, 0, 900, top))
+        self.text(f"Shop: {self.points} skill point(s)", 10, 28)
+        skills = [("atk", f"Attack +3 (now {self.atk * 3})"),
+                  ("hp_up", f"Health +15 (now {100 + self.hp_up * 15})"),
+                  ("rand_up", f"Random -5% (now {25 - self.rand_up * 5}%)"),
+                  ("init_up", f"Initiative +1s (now {self.init_up}s)")]
+        for i, (attr, label) in enumerate(skills):
+            on = self.points > 0 and not (attr == "rand_up" and self.rand_up >= 5)
+            self.button((20 + i * 218, 50, 206, 44), label, lambda a=attr: self.upgrade(a), size=16, on=on)
+        self.text(f"Selected {len(self.selected)}/{self.need}  (scroll for more)", 142)
+        relic = f"Relic - {self.offer}: {RELICS[self.offer]}" if self.offer else "No relic on offer"
+        self.button((60, 100, 780, 36), relic, self.buy, (120, 70, 150), 16,
+                    on=self.points > 0 and self.offer is not None)
+        self.button((300, 168, 300, 40), "Click again to keep point" if self.confirm else "Fight!",
+                    self.try_fight, on=len(self.selected) == self.need)
+
+    # --- fight ---
+    def start_fight(self):
+        level = self.cat["level"]
+        pool = [e for e in self.enemies if e["level"] == level]
+        if not pool:
+            hp, lo, hi, speed = STATS[level]
+            pool = [dict(name=n, category="", health=hp, minAttack=lo, maxAttack=hi, speed=speed)
+                    for n in ("Pop Quiz Goblin", "Exam Ogre", "Trivia Troll")]
+        self.enemy = random.choice(pool)
+        self.max_hp = self.hp = 100 + self.hp_up * 15
+        self.foe_hp = self.enemy["health"]
+        self.bonus_atk = self.streak = self.shake = 0
+        self.foe_stun, self.my_stun, self.charge = float(self.init_up), 0.0, 0.0
+        self.correct, self.missed, self.floats, self.q = set(), {}, [], None
+        self.spared, self.struck = False, False
+        self.feed, self.feed_colour = "Fight!", BLACK
+        self.next_question()
+        self.go(self.fight)
+
+    def next_question(self):
+        unlocked = [q for c in self.visited for q in c["questions"]]
+        chance = 0.25 - 0.05 * self.rand_up
+        roll = random.random()
+        if roll < chance:
+            pool = unlocked
+        elif roll < chance + (1 - chance) / 2:
+            pool = [q for q in self.selected if q["text"] not in self.correct]
+        else:
+            pool = self.selected
+        # never the same question twice in a row (unless there is only one)
+        pool = ([q for q in pool if q is not self.q]
+                or [q for q in self.selected if q is not self.q] or self.selected)
+        weights = []
+        for q in pool:  # often-missed questions are up to 3x as likely
+            right, wrong = self.history.get(q["text"], (0, 0))
+            weights.append(1 + 2 * wrong / max(right + wrong, 1))
+        self.q = random.choices(pool, weights)[0]
+        self.options = random.sample(self.q["answers"], len(self.q["answers"]))
+
+    def record(self, q, right):
+        self.history.setdefault(q["text"], [0, 0])[not right] += 1
+        log(f"{'CORRECT' if right else 'WRONG'}\t{q['cat']['id']}\t{q['text']}")
+
+    def float_text(self, text, x, colour):
+        self.floats.append([text, x, colour, 0.0])
+
+    def answer(self, i):
+        if self.view != self.fight or self.my_stun > 0 or i >= len(self.options):
+            return
+        q, right = self.q, self.q["answers"][0]
+        if self.options[i] != right:
+            self.record(q, False)
+            self.missed[q["text"]] = q
+            self.streak = 0
+            self.play("wrong")
+            self.feed, self.feed_colour = f"Wrong! The answer is: {right}", (190, 30, 30)
+            if "Second Chance" in self.relics and not self.spared:
+                self.spared = True
+                self.next_question()
+            else:
+                self.my_stun = 2.5 if "Quick Recovery" in self.relics else 5.0
+            return
+        self.streak += 1
+        damage = random.randint(q["minPower"], q["maxPower"]) + self.atk * 3 + self.bonus_atk
+        if "Opening Strike" in self.relics and not self.struck:
+            damage += 25
+        self.struck = True
+        if "Combo Charm" in self.relics and self.streak % 3 == 0:
+            damage *= 2
+        self.foe_hp -= damage
+        self.bonus_atk += q["plusAttack"]
+        self.max_hp += q["plusHealth"]
+        heal = q["plusHealth"] + (1 if "Vampire Fang" in self.relics else 0)
+        self.hp = min(self.max_hp, self.hp + heal)
+        self.foe_stun += q["stunTime"]
+        self.correct.add(q["text"])
+        self.record(q, True)
+        self.play("correct")
+        self.float_text(f"-{damage}", 670, (190, 50, 50))
+        self.feed, self.feed_colour = f"Correct! You deal {damage} damage.", (20, 130, 40)
+        if self.foe_hp <= 0:
+            self.win()
+        else:
+            self.next_question()
+
+    def update(self, dt):
+        if self.view != self.fight:
+            return
+        self.shake = max(0, self.shake - dt)
+        for f in self.floats:
+            f[3] += dt
+        self.floats = [f for f in self.floats if f[3] < 1]
+        if self.my_stun > 0:
+            self.my_stun -= dt
+            if self.my_stun <= 0:
+                self.next_question()
+        if self.foe_stun > 0:
+            self.foe_stun -= dt
+        else:
+            self.charge += dt
+        if self.charge >= self.enemy["speed"]:
+            self.charge = 0
+            hit = random.randint(self.enemy["minAttack"], self.enemy["maxAttack"])
+            if self.enemy["category"] == self.cat["id"]:
+                hit *= 1.2
+            if "Iron Shield" in self.relics:
+                hit *= 0.8
+            hit = round(hit)
+            self.hp -= hit
+            self.shake = 0.25
+            self.float_text(f"-{hit}", 230, (190, 50, 50))
+            self.play("hit")
+            if self.hp <= 0:
+                log(f"RUN LOST\t{datetime.now():%Y-%m-%d %H:%M}\t{self.cat['id']}")
+                self.play("lose")
+                self.go(self.lost)
+
+    def bar(self, x, y, value, maximum, label, colour):
+        pygame.draw.rect(self.screen, GREY, (x, y, 380, 22))
+        pygame.draw.rect(self.screen, colour, (x, y, int(380 * max(value, 0) / maximum), 22))
+        self.text(f"{label}: {max(value, 0)}/{maximum}", y + 30, x=x + 190)
+
+    def fight(self):
+        bonus = "  (+20% damage)" if self.enemy["category"] == self.cat["id"] else ""
+        self.text(self.enemy["name"] + bonus, 15, 28)
+        self.bar(40, 70, self.hp, self.max_hp, "You", (40, 150, 70))
+        self.bar(480, 70, self.foe_hp, self.enemy["health"], "Enemy", (190, 50, 50))
+        charge = min(self.charge / self.enemy["speed"], 1)  # enemy attack meter
+        pygame.draw.rect(self.screen, (230, 150, 30), (480, 94, int(380 * charge), 6))
+        foe = (f"Enemy stunned {self.foe_stun:.1f}s" if self.foe_stun > 0
+               else "Orange bar: enemy attack")
+        me = f"    YOU ARE STUNNED {self.my_stun:.1f}s" if self.my_stun > 0 else ""
+        self.text(foe + me, 135)
+        self.text(self.feed, 175, colour=self.feed_colour)
+        pygame.draw.rect(self.screen, self.q["cat"]["colour"], (40, 220, 820, 100), border_radius=10)
+        self.text(self.q["text"], 240, 20, WHITE, width=780)
+        for i, a in enumerate(self.options):
+            self.button((150, 340 + i * 72, 600, 60), f"{i + 1}. {a}",
+                        lambda i=i: self.answer(i), on=self.my_stun <= 0)
+        if self.relics:
+            self.text("Relics: " + ", ".join(sorted(self.relics)), 565, 16)
+        for text, x, colour, age in self.floats:
+            self.text(text, int(70 - age * 45), 40, colour, x)
+
+    def win(self):
+        log(f"FIGHT WON\t{self.cat['id']}\t{self.enemy['name']}")
+        if len(self.visited) == len(self.cats):
+            log(f"RUN WON\t{datetime.now():%Y-%m-%d %H:%M}")
+        else:
+            self.points += 1
+        self.play("win")
+        self.go(self.won)
+
+    def review(self, heading, label, action):
+        y = 180 - self.scroll
+        self.text("Questions you missed" if self.missed else "No questions missed!", y, 20)
+        y += 40
+        for q in self.missed.values():
+            y = self.text(q["text"], y, 20, q["cat"]["colour"])
+            y = self.text("Answer: " + q["answers"][0], y, 16) + 14
+        self.max_scroll = max(0, y + self.scroll - 630)
+        pygame.draw.rect(self.screen, BG, (0, 0, 900, 170))
+        self.text(heading, 30, 28)
+        self.button((350, 105, 200, 45), label, action)
+
+    def won(self):
+        final = len(self.visited) == len(self.cats)
+        self.review("Victory! You beat every category." if final
+                    else f"You defeated {self.enemy['name']}! +1 skill point",
+                    "Main menu" if final else "Continue",
+                    lambda: self.go(self.title if final else self.map))
+
+    def lost(self):
+        self.review(f"{self.enemy['name']} defeated you. The run is over.",
+                    "Main menu", lambda: self.go(self.title))
+
+    # --- loop ---
+    def draw(self):
+        self.screen.fill(BG)
+        self.hits = []
+        self.view()
+        if self.view == self.fight and self.shake > 0:  # shake and red border
+            frame = self.screen.copy()
+            self.screen.fill(BG)
+            self.screen.blit(frame, (random.randint(-6, 6), random.randint(-6, 6)))
+            pygame.draw.rect(self.screen, (210, 40, 40), (0, 0, 900, 650), 8)
+        self.text("M: sound " + ("off" if self.muted else "on"), 628, 16, x=840, width=110)
+        pygame.display.flip()
+
+    def handle(self, e):
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            for rect, action in reversed(self.hits):
+                if rect.collidepoint(e.pos):
+                    if self.view != self.fight:
+                        self.play("click")
+                    action()
+                    break
+        elif e.type == pygame.MOUSEWHEEL and self.view in (self.title, self.shop, self.won, self.lost):
+            self.scroll = max(0, min(self.max_scroll, self.scroll - e.y * 40))
+        elif e.type == pygame.KEYDOWN and e.key == pygame.K_m:
+            self.muted = not self.muted
+            pygame.mixer.get_init() and pygame.mixer.stop()
+        elif e.type == pygame.KEYDOWN and e.key in (pygame.K_1, pygame.K_2, pygame.K_3):
+            self.answer(e.key - pygame.K_1)
+
+    def run(self):
+        clock = pygame.time.Clock()
+        while True:
+            self.update(clock.tick(30) / 1000)
+            self.draw()
+            for e in pygame.event.get():
+                if e.type == pygame.QUIT:
+                    pygame.quit()
+                    return
+                self.handle(e)
+                self.draw()  # refresh hit boxes before the next event
+
+if __name__ == "__main__":
+    Game().run()

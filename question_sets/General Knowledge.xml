@@ -1,0 +1,614 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+	<category>
+		<id>Farm Animals</id>
+		<colourId r="240" g="34" b="51">Farm</colourId>
+		<level>1</level>
+		<mainText>Cows are ruminants and chew cud.&lt;br/&gt;Pigs are omnivores.&lt;br/&gt;Sheep are raised for wool, meat and milk.</mainText>
+		<questions>
+			<question>
+				<minPower>20</minPower>
+				<maxPower>20</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>Which animal is a ruminant?</questionText>
+				<answerList>
+					<answer>Cow</answer>
+					<answer>Pig</answer>
+					<answer>Chicken</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>20</minPower>
+				<maxPower>20</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>What is the name for a young sheep?</questionText>
+				<answerList>
+					<answer>Lamb</answer>
+					<answer>Calf</answer>
+					<answer>Foal</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>20</minPower>
+				<maxPower>20</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>Which of these animals is an omnivore?</questionText>
+				<answerList>
+					<answer>Pig</answer>
+					<answer>Cow</answer>
+					<answer>Sheep</answer>
+				</answerList>
+			</question>
+		</questions>
+	</category>
+	<category>
+		<id>World Geography</id>
+		<colourId r="42" g="128" b="201">World</colourId>
+		<level>2</level>
+		<mainText>The equator divides Earth into the Northern and Southern Hemispheres.&lt;br/&gt;The Sahara is the world’s largest hot desert.&lt;br/&gt;The Andes run along the western edge of South America.</mainText>
+		<questions>
+			<question>
+				<minPower>23</minPower>
+				<maxPower>25</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>Which continent is crossed by the equator?</questionText>
+				<answerList>
+					<answer>Africa</answer>
+					<answer>Europe</answer>
+					<answer>Antarctica</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>18</minPower>
+				<maxPower>20</maxPower>
+				<plusAttack>1</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>In which continent are the Andes?</questionText>
+				<answerList>
+					<answer>South America</answer>
+					<answer>Asia</answer>
+					<answer>Africa</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>23</minPower>
+				<maxPower>25</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>Which ocean lies between Africa and Australia?</questionText>
+				<answerList>
+					<answer>Indian Ocean</answer>
+					<answer>Atlantic Ocean</answer>
+					<answer>Arctic Ocean</answer>
+				</answerList>
+			</question>
+		</questions>
+	</category>
+	<category>
+		<id>The Human Body</id>
+		<colourId r="204" g="92" b="146">The</colourId>
+		<level>2</level>
+		<mainText>The heart pumps blood around the body.&lt;br/&gt;The lungs exchange oxygen and carbon dioxide.&lt;br/&gt;The femur is the longest bone in the human body.</mainText>
+		<questions>
+			<question>
+				<minPower>18</minPower>
+				<maxPower>20</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>1</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>Which organ pumps blood around the body?</questionText>
+				<answerList>
+					<answer>Heart</answer>
+					<answer>Liver</answer>
+					<answer>Kidney</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>23</minPower>
+				<maxPower>25</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>What is the longest bone in the human body?</questionText>
+				<answerList>
+					<answer>Femur</answer>
+					<answer>Humerus</answer>
+					<answer>Tibia</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>16</minPower>
+				<maxPower>18</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>1</stunTime>
+				<questionText>Where does most nutrient absorption take place?</questionText>
+				<answerList>
+					<answer>Small intestine</answer>
+					<answer>Stomach</answer>
+					<answer>Large intestine</answer>
+				</answerList>
+			</question>
+		</questions>
+	</category>
+	<category>
+		<id>Ancient Civilisations</id>
+		<colourId r="177" g="129" b="72">Ancient</colourId>
+		<level>2</level>
+		<mainText>Ancient Egypt developed along the River Nile.&lt;br/&gt;The Roman Republic preceded the Roman Empire.&lt;br/&gt;The Maya developed major cities in Mesoamerica.</mainText>
+		<questions>
+			<question>
+				<minPower>18</minPower>
+				<maxPower>20</maxPower>
+				<plusAttack>1</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>Which river was central to ancient Egyptian civilisation?</questionText>
+				<answerList>
+					<answer>Nile</answer>
+					<answer>Tigris</answer>
+					<answer>Danube</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>18</minPower>
+				<maxPower>20</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>1</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>Which civilisation built the city of Tenochtitlan?</questionText>
+				<answerList>
+					<answer>Aztec</answer>
+					<answer>Maya</answer>
+					<answer>Sumerian</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>23</minPower>
+				<maxPower>25</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>What form of government preceded the Roman Empire?</questionText>
+				<answerList>
+					<answer>Republic</answer>
+					<answer>Monarchy</answer>
+					<answer>Feudal confederation</answer>
+				</answerList>
+			</question>
+		</questions>
+	</category>
+	<category>
+		<id>Physics</id>
+		<colourId r="79" g="166" b="177">Physics</colourId>
+		<level>3</level>
+		<mainText>Force is measured in newtons.&lt;br/&gt;An object’s mass is different from its weight.&lt;br/&gt;In a vacuum, electromagnetic waves travel at the speed of light.</mainText>
+		<questions>
+			<question>
+				<minPower>22</minPower>
+				<maxPower>24</maxPower>
+				<plusAttack>1</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>What is the SI unit of force?</questionText>
+				<answerList>
+					<answer>Newton</answer>
+					<answer>Joule</answer>
+					<answer>Watt</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>27</minPower>
+				<maxPower>29</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>Which quantity is measured in joules?</questionText>
+				<answerList>
+					<answer>Energy</answer>
+					<answer>Electric current</answer>
+					<answer>Pressure</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>20</minPower>
+				<maxPower>22</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>1</stunTime>
+				<questionText>What happens to the frequency of a wave if its wavelength decreases while speed stays constant?</questionText>
+				<answerList>
+					<answer>It increases</answer>
+					<answer>It decreases</answer>
+					<answer>It stays the same</answer>
+				</answerList>
+			</question>
+		</questions>
+	</category>
+	<category>
+		<id>Literature</id>
+		<colourId r="133" g="103" b="179">Literature</colourId>
+		<level>3</level>
+		<mainText>A tragedy traditionally centres on serious events and often ends unhappily.&lt;br/&gt;A sonnet is a fourteen-line poem.&lt;br/&gt;George Orwell wrote Nineteen Eighty-Four.</mainText>
+		<questions>
+			<question>
+				<minPower>18</minPower>
+				<maxPower>20</maxPower>
+				<plusAttack>2</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>How many lines does a traditional sonnet have?</questionText>
+				<answerList>
+					<answer>Fourteen</answer>
+					<answer>Twelve</answer>
+					<answer>Sixteen</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>22</minPower>
+				<maxPower>24</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>1</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>Who wrote Frankenstein?</questionText>
+				<answerList>
+					<answer>Mary Shelley</answer>
+					<answer>Jane Austen</answer>
+					<answer>Emily Brontë</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>27</minPower>
+				<maxPower>29</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>What is the term for a reference to another work of literature?</questionText>
+				<answerList>
+					<answer>Allusion</answer>
+					<answer>Onomatopoeia</answer>
+					<answer>Enjambment</answer>
+				</answerList>
+			</question>
+		</questions>
+	</category>
+	<category>
+		<id>Chemistry</id>
+		<colourId r="70" g="166" b="110">Chemistry</colourId>
+		<level>3</level>
+		<mainText>The atomic number gives the number of protons in an atom’s nucleus.&lt;br/&gt;A solution with pH below 7 is acidic at room temperature.&lt;br/&gt;Noble gases occupy Group 18 of the periodic table.</mainText>
+		<questions>
+			<question>
+				<minPower>20</minPower>
+				<maxPower>22</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>1</stunTime>
+				<questionText>What does an element’s atomic number represent?</questionText>
+				<answerList>
+					<answer>Number of protons</answer>
+					<answer>Number of neutrons</answer>
+					<answer>Number of electron shells</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>18</minPower>
+				<maxPower>20</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>2</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>Which particle has a negative electric charge?</questionText>
+				<answerList>
+					<answer>Electron</answer>
+					<answer>Proton</answer>
+					<answer>Neutron</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>22</minPower>
+				<maxPower>24</maxPower>
+				<plusAttack>1</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>What is the approximate pH of a neutral solution at 25°C?</questionText>
+				<answerList>
+					<answer>7</answer>
+					<answer>0</answer>
+					<answer>14</answer>
+				</answerList>
+			</question>
+		</questions>
+	</category>
+	<category>
+		<id>Political Philosophy</id>
+		<colourId r="194" g="145" b="53">Political</colourId>
+		<level>4</level>
+		<mainText>A constitution sets out fundamental rules for a state or organisation.&lt;br/&gt;Separation of powers divides government responsibilities among institutions.&lt;br/&gt;A referendum puts a question directly to voters.</mainText>
+		<questions>
+			<question>
+				<minPower>24</minPower>
+				<maxPower>26</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>1</stunTime>
+				<questionText>Which thinker is strongly associated with the separation of powers?</questionText>
+				<answerList>
+					<answer>Montesquieu</answer>
+					<answer>Thomas Hobbes</answer>
+					<answer>Jeremy Bentham</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>26</minPower>
+				<maxPower>28</maxPower>
+				<plusAttack>1</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>What is government by a small, privileged group called?</questionText>
+				<answerList>
+					<answer>Oligarchy</answer>
+					<answer>Ochlocracy</answer>
+					<answer>Theocracy</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>31</minPower>
+				<maxPower>33</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>Which principle holds that political authority ultimately comes from the people?</questionText>
+				<answerList>
+					<answer>Popular sovereignty</answer>
+					<answer>Divine right</answer>
+					<answer>Mercantilism</answer>
+				</answerList>
+			</question>
+		</questions>
+	</category>
+	<category>
+		<id>Astronomy</id>
+		<colourId r="71" g="91" b="171">Astronomy</colourId>
+		<level>4</level>
+		<mainText>A light-year is a unit of distance, not time.&lt;br/&gt;The Milky Way is a barred spiral galaxy.&lt;br/&gt;A star’s colour is related to its surface temperature.</mainText>
+		<questions>
+			<question>
+				<minPower>22</minPower>
+				<maxPower>24</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>2</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>What type of galaxy is the Milky Way?</questionText>
+				<answerList>
+					<answer>Barred spiral</answer>
+					<answer>Elliptical</answer>
+					<answer>Irregular</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>24</minPower>
+				<maxPower>26</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>1</stunTime>
+				<questionText>Which star is closest to Earth after the Sun?</questionText>
+				<answerList>
+					<answer>Proxima Centauri</answer>
+					<answer>Sirius</answer>
+					<answer>Barnard’s Star</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>26</minPower>
+				<maxPower>28</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>1</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>What does a light-year measure?</questionText>
+				<answerList>
+					<answer>Distance</answer>
+					<answer>Time</answer>
+					<answer>Brightness</answer>
+				</answerList>
+			</question>
+		</questions>
+	</category>
+	<category>
+		<id>Economics</id>
+		<colourId r="63" g="151" b="143">Economics</colourId>
+		<level>4</level>
+		<mainText>Inflation is a sustained rise in the general price level.&lt;br/&gt;A central bank may use interest rates to influence demand and inflation.&lt;br/&gt;Opportunity cost is the value of the next-best alternative forgone.</mainText>
+		<questions>
+			<question>
+				<minPower>22</minPower>
+				<maxPower>24</maxPower>
+				<plusAttack>2</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>What is the opportunity cost of a decision?</questionText>
+				<answerList>
+					<answer>The next-best alternative forgone</answer>
+					<answer>The total money already spent</answer>
+					<answer>The expected tax revenue</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>31</minPower>
+				<maxPower>33</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>Which institution typically sets a country’s monetary policy?</questionText>
+				<answerList>
+					<answer>Central bank</answer>
+					<answer>Trade union</answer>
+					<answer>Stock exchange</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>20</minPower>
+				<maxPower>22</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>2</stunTime>
+				<questionText>What does a trade deficit mean?</questionText>
+				<answerList>
+					<answer>Imports exceed exports</answer>
+					<answer>Exports exceed imports</answer>
+					<answer>Imports equal exports</answer>
+				</answerList>
+			</question>
+		</questions>
+	</category>
+	<category>
+		<id>Biology and Genetics</id>
+		<colourId r="103" g="164" b="91">Biology</colourId>
+		<level>5</level>
+		<mainText>DNA stores hereditary information in sequences of nucleotides.&lt;br/&gt;Meiosis produces cells with half the usual chromosome number.&lt;br/&gt;Natural selection changes the frequency of inherited traits across generations.</mainText>
+		<questions>
+			<question>
+				<minPower>26</minPower>
+				<maxPower>28</maxPower>
+				<plusAttack>2</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>Which enzyme builds a new DNA strand during replication?</questionText>
+				<answerList>
+					<answer>DNA polymerase</answer>
+					<answer>Amylase</answer>
+					<answer>Lipase</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>28</minPower>
+				<maxPower>30</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>1</stunTime>
+				<questionText>What is the main outcome of meiosis?</questionText>
+				<answerList>
+					<answer>Four genetically varied haploid cells</answer>
+					<answer>Two identical diploid cells</answer>
+					<answer>One diploid cell</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>30</minPower>
+				<maxPower>32</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>1</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>Where does translation take place in a cell?</questionText>
+				<answerList>
+					<answer>At ribosomes</answer>
+					<answer>In the nucleus</answer>
+					<answer>At the cell membrane</answer>
+				</answerList>
+			</question>
+		</questions>
+	</category>
+	<category>
+		<id>Advanced Mathematics</id>
+		<colourId r="177" g="92" b="92">Advanced</colourId>
+		<level>5</level>
+		<mainText>A derivative describes an instantaneous rate of change.&lt;br/&gt;The determinant of a square matrix is a scalar.&lt;br/&gt;The sum of the interior angles of a Euclidean triangle is 180 degrees.</mainText>
+		<questions>
+			<question>
+				<minPower>24</minPower>
+				<maxPower>26</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>2</stunTime>
+				<questionText>What is the derivative of x² with respect to x?</questionText>
+				<answerList>
+					<answer>2x</answer>
+					<answer>x</answer>
+					<answer>2</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>26</minPower>
+				<maxPower>28</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>2</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>What is the determinant of the matrix [[1, 2], [3, 4]]?</questionText>
+				<answerList>
+					<answer>-2</answer>
+					<answer>2</answer>
+					<answer>10</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>35</minPower>
+				<maxPower>37</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>What is the integral of 1/x with respect to x, for x greater than zero?</questionText>
+				<answerList>
+					<answer>ln(x) + C</answer>
+					<answer>x² + C</answer>
+					<answer>1/x² + C</answer>
+				</answerList>
+			</question>
+		</questions>
+	</category>
+	<category>
+		<id>International Law</id>
+		<colourId r="117" g="117" b="137">International</colourId>
+		<level>6</level>
+		<mainText>The United Nations Charter entered into force in 1945.&lt;br/&gt;The International Court of Justice is the principal judicial organ of the United Nations.&lt;br/&gt;Treaties are generally binding on the states that consent to be bound by them.</mainText>
+		<questions>
+			<question>
+				<minPower>28</minPower>
+				<maxPower>30</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>2</stunTime>
+				<questionText>Which treaty is the founding document of the United Nations?</questionText>
+				<answerList>
+					<answer>UN Charter</answer>
+					<answer>Treaty of Versailles</answer>
+					<answer>Geneva Convention IV</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>30</minPower>
+				<maxPower>32</maxPower>
+				<plusAttack>2</plusAttack>
+				<plusHealth>0</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>Where is the International Court of Justice based?</questionText>
+				<answerList>
+					<answer>The Hague</answer>
+					<answer>Geneva</answer>
+					<answer>New York</answer>
+				</answerList>
+			</question>
+			<question>
+				<minPower>30</minPower>
+				<maxPower>32</maxPower>
+				<plusAttack>0</plusAttack>
+				<plusHealth>2</plusHealth>
+				<stunTime>0</stunTime>
+				<questionText>What is the principle that treaties must be performed in good faith called?</questionText>
+				<answerList>
+					<answer>Pacta sunt servanda</answer>
+					<answer>Jus cogens</answer>
+					<answer>Erga omnes</answer>
+				</answerList>
+			</question>
+		</questions>
+	</category>
+</root>

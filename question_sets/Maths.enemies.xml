@@ -39,4 +39,11 @@
   <enemy name="The Examiner" category="Final Exam" level="6" health="745" minAttack="10" maxAttack="12" speed="4.2" />
   <enemy name="Unsolved Conjecture" category="Final Exam" level="6" health="633" minAttack="10" maxAttack="12" speed="3.8" />
   <enemy name="Imaginary Overlord" category="Final Exam" level="6" health="857" minAttack="10" maxAttack="12" speed="4.6" />
+  <enemy name="The Bulwark" category="Boss" level="2" health="224" minAttack="7" maxAttack="9" speed="2.8" power="armour" desc="Takes 40% less damage" />
+  <enemy name="The Iron Shell" category="Boss" level="2" health="224" minAttack="7" maxAttack="9" speed="2.8" power="block" desc="Takes 5 less damage" />
+  <enemy name="The Executioner" category="Boss" level="3" health="292" minAttack="8" maxAttack="10" speed="3.0" power="brutal" desc="Deals 25% more damage" />
+  <enemy name="The Unshakeable" category="Boss" level="3" health="292" minAttack="8" maxAttack="10" speed="3.0" power="immune" desc="Immune to stuns" />
+  <enemy name="The Nullifier" category="Boss" level="4" health="414" minAttack="9" maxAttack="11" speed="3.6" power="nullify" desc="Your attack and health bonuses are disabled" />
+  <enemy name="The Berserker" category="Boss" level="5" health="528" minAttack="9" maxAttack="12" speed="3.8" power="enrage" desc="Deals 25% less damage, but each wrong answer doubles it" />
+  <enemy name="The Leech" category="Boss" level="6" health="745" minAttack="10" maxAttack="12" speed="4.2" power="leech" desc="Every third attack heals it instead" />
 </enemies>

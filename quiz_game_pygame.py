@@ -20,6 +20,12 @@ OLD_LOGS = {"General Knowledge": "progress_log_pygame.txt", "World War II": "pro
 RANDOM = "TRUE RANDOM"  # mixes categories from every set; unlocked by winning any set
 # health, min attack, max attack, speed per level, for sets without enemies
 STATS = {1: (134,5,8,2.4), 2: (195,6,8,2.8), 3: (254,7,9,3.0), 4: (360,8,10,3.6), 5: (459,8,11,3.8), 6: (648,9,11,4.2)}
+# Hard mode multiplies enemy stats (HARD_INTERVAL is the time between attacks)
+HARD_HEALTH, HARD_DAMAGE, HARD_INTERVAL = 1.25, 1.15, 0.85
+
+# Wildcards: questions borrowed from completed sets
+WILD_CHANCE, WILD_BONUS, WILD_COLOUR = 0.05, 10, "#000000"
+
 def log_path(name):
     return LOGS / OLD_LOGS.get(name, f"progress_log_pygame_{name}.txt")
 
@@ -36,7 +42,7 @@ def find_sets():
             continue
         try:
             cats = load_categories(f)
-            assert cats and all(c["questions"] for c in cats)
+            assert cats and all(any(not q["hard"] for q in c["questions"]) for c in cats)
             ef = f.with_name(f.stem + ".enemies.xml")
             rf = f.with_name(f.stem + ".relics.xml")
             if not rf.exists():
@@ -66,11 +72,25 @@ def load_categories(filename):
         for q in c.find("questions"):
             data = {k: int(q.findtext(k)) for k in
                     ("minPower", "maxPower", "plusAttack", "plusHealth", "stunTime")}
+            answers = q.find("answerList")
             data.update(text=q.findtext("questionText"), cat=cat,
-                        answers=[a.text for a in q.find("answerList")])  # first is correct
+                        hard=q.get("type") == "difficult",  # question only asked on hard
+                        # first normal answer is the correct one
+                        answers=[a.text for a in answers if a.get("type") != "difficult"],
+                        extra=[a.text for a in answers if a.get("type") == "difficult"])
             cat["questions"].append(data)
         cats.append(cat)
     return cats
+
+def for_difficulty(cats, hard):
+    """Copy of the categories with only what this difficulty is allowed to see."""
+    out = []
+    for c in cats:
+        cat = dict(c, questions=[])
+        cat["questions"] = [dict(q, cat=cat, answers=q["answers"] + (q["extra"] if hard else []))
+                            for q in c["questions"] if hard or not q["hard"]]
+        out.append(cat)
+    return out
 
 def load_enemies(filename):
     out = []
@@ -136,6 +156,9 @@ class Game:
         self.max_scroll, self.floats, self.shake = 0, [], 0
         self.hits, self.view, self.scroll = [], self.title, 0
         self.page, self.pages = 0, 1
+        self.hard_on, self.hard = set(), False  # set names switched to hard
+        self.wild_on, self.wild = set(), []  # sets switched on as wildcards
+        self.bosses_on, self.boss = False, None
 
     def play(self, name):
         if not self.muted and name in self.sounds:
@@ -185,7 +208,7 @@ class Game:
             answered, wins, losses = read_log()
             sets = self.sets.values() if name == RANDOM else [self.sets[name]]
             stripes = [cats[0]["colour"] for cats, _, _ in sets]
-            texts = [] if name == RANDOM else [q["text"] for c in self.sets[name][0] for q in c["questions"]]
+            texts = [] if name == RANDOM else [q["text"] for c in self.sets[name][0] for q in c["questions"] if not q["hard"]]
             known = sum(t in answered for t in texts)
             done = wins and texts and known == len(texts)
             card = pygame.Rect(100, y, 700, 82)
@@ -201,17 +224,43 @@ class Game:
                 self.text("A different mix of categories from every set each run", y + 52, 16,
                           x=140, width=440, centre=False)
             else:
-                pygame.draw.rect(self.screen, GREY, (140, y + 58, 440, 8), border_radius=4)
+                pygame.draw.rect(self.screen, GREY, (140, y + 58, 320, 8), border_radius=4)
                 if known:
                     pygame.draw.rect(self.screen, (40, 150, 70),
-                                     (140, y + 58, 440 * known // len(texts), 8), border_radius=4)
+                                     (140, y + 58, 320 * known // len(texts), 8), border_radius=4)
                 self.text("100% COMPLETE" if done else f"Answered {known}/{len(texts)}", y + 52, 16,
                           (20, 130, 40) if done else BLACK, x=700, width=180)
             self.hits.append((card, lambda n=name: self.choose(n)))
+            if wins:  # hard switch, added after the card so it takes the click
+                on = name in self.hard_on
+                switch = pygame.Rect(480, y + 14, 46, 22)
+                pygame.draw.rect(self.screen, (190, 40, 40) if on else GREY, switch, border_radius=11)
+                pygame.draw.circle(self.screen, WHITE, (switch.right - 11 if on else switch.x + 11,
+                                                        switch.centery), 9)
+                self.text("Hard", y + 16, 16, (190, 40, 40) if on else BLACK, x=556, width=50)
+                self.hits.append((pygame.Rect(474, y + 8, 140, 34),
+                                  lambda n=name: self.hard_on.symmetric_difference_update({n})))
+            if done:  # completed sets can be used as wildcards
+                on = name in self.wild_on
+                switch = pygame.Rect(480, y + 47, 46, 22)
+                pygame.draw.rect(self.screen, BLACK if on else GREY, switch, border_radius=11)
+                pygame.draw.circle(self.screen, WHITE, (switch.right - 11 if on else switch.x + 11,
+                                                        switch.centery), 9)
+                self.text("Wildcard", y + 49, 16, x=570, width=80)
+                self.hits.append((pygame.Rect(474, y + 42, 140, 34),
+                                  lambda n=name: self.wild_on.symmetric_difference_update({n})))
         self.text("Quiz Roguelike", 24, 40)
         self.text("Choose a question set to start a new run", 80, 20)
         if self.bad:
             self.text("Could not load: " + ", ".join(self.bad), 108, 16, (190, 30, 30))
+        if self.bosses_unlocked():
+            on = self.bosses_on
+            switch = pygame.Rect(30, 612, 46, 22)
+            pygame.draw.rect(self.screen, (120, 70, 150) if on else GREY, switch, border_radius=11)
+            pygame.draw.circle(self.screen, WHITE, (switch.right - 11 if on else switch.x + 11,
+                                                    switch.centery), 9)
+            self.text("Bosses", 614, 16, x=115, width=70)
+            self.hits.append((pygame.Rect(24, 606, 130, 34), self.toggle_bosses))
         if pages > 1:
             self.button((30, 325, 50, 70), "<", lambda: self.turn(-1), size=28, on=self.page > 0)
             self.button((820, 325, 50, 70), ">", lambda: self.turn(1), size=28, on=self.page < pages - 1)
@@ -225,6 +274,14 @@ class Game:
                    for name in self.sets if log_path(name).exists()
                    for line in log_path(name).read_text(encoding="utf-8").splitlines())
 
+    def bosses_unlocked(self):  # every set must have been won
+        return bool(self.sets) and all(
+            log_path(n).exists() and "RUN WON" in log_path(n).read_text(encoding="utf-8")
+            for n in self.sets)
+
+    def toggle_bosses(self):
+        self.bosses_on = not self.bosses_on
+
     def random_set(self):
         cats, enemies = [], []
         for level in sorted({c["level"] for s in self.sets.values() for c in s[0]}):
@@ -233,14 +290,23 @@ class Game:
             for c, foes in random.sample(pool, min(usual + 1, len(pool))):
                 cats.append(c)
                 enemies += [e for e in foes if e["category"] == c["id"]]
+        bosses = [[e for e in s[1] if e["category"] == "Boss"] for s in self.sets.values()]
+        enemies += next((b for b in bosses if b), [])
         relics = [s[2] for n, s in sorted(self.sets.items(), key=lambda i: i[0] != "General Knowledge") if s[2]]
         return cats, enemies, relics[0] if relics else {}
 
     def choose(self, name):
         global LOG
         LOG = log_path(name)
-        self.cats, self.enemies, self.relic_info = (
+        cats, self.enemies, self.relic_info = (
             self.random_set() if name == RANDOM else self.sets[name])
+        self.hard = name in self.hard_on
+        self.cats = for_difficulty(cats, self.hard)
+        self.wild = []  # one list of questions per wildcard set, never the set being played
+        for other in sorted(self.wild_on - {name}):
+            black = [dict(c, colour=WILD_COLOUR) for c in self.sets[other][0]]
+            self.wild.append([dict(q, wild=True) for c in for_difficulty(black, self.hard)
+                              for q in c["questions"]])
         self.history = history()
         self.new_run()
 
@@ -277,12 +343,17 @@ class Game:
     def enter(self, cat):
         self.cat = cat
         self.visited.append(cat)
+        last = all(c in self.visited for c in self.cats if c["level"] == cat["level"])
+        bosses = [e for e in self.enemies if e["category"] == "Boss" and e["level"] == cat["level"]]
+        self.boss = random.choice(bosses) if self.bosses_on and last and bosses else None
         self.go(self.info)
 
     def info(self):
         pygame.draw.rect(self.screen, self.cat["colour"], (0, 30, 900, 60))
         self.text(self.cat["id"], 44, 28, WHITE)
         self.text(self.cat["text"], 140)
+        if self.boss:
+            self.text(f"BOSS FIGHT: {self.boss['name']} - {self.boss['desc']}", 450, 20, (120, 70, 150))
         if len(self.visited) == 1:  # no shop on the first level
             self.button((350, 500, 200, 50), "Fight!", self.first_fight)
         else:
@@ -322,8 +393,9 @@ class Game:
             self.start_fight()
 
     def shop(self):
-        # up to 3x the size of the first category played
-        self.need = min(3 * len(self.visited[0]["questions"]), sum(len(c["questions"]) for c in self.visited))
+        # up to 3x (hard: 4x) the normal question count of the first category played
+        base = sum(not q["hard"] for q in self.visited[0]["questions"])
+        self.need = min((4 if self.hard else 3) * base, sum(len(c["questions"]) for c in self.visited))
         # scrolling list first, header drawn over it
         top, y = 215, 225 - self.scroll
         for c in self.visited:
@@ -356,7 +428,8 @@ class Game:
         for i, (attr, label) in enumerate(skills):
             on = self.points > 0 and not (attr == "rand_up" and self.rand_up >= 5)
             self.button((20 + i * 218, 50, 206, 44), label, lambda a=attr: self.upgrade(a), size=16, on=on)
-        self.text(f"Selected {len(self.selected)}/{self.need}  (scroll for more)", 142)
+        self.text(f"Selected {len(self.selected)}/{self.need}  (scroll for more)" + (f"  |  BOSS: {self.boss['desc']}" if self.boss else ""), 142,
+                  16 if self.boss else 20)
         relic = ("Relic - {}: {}".format(*self.relic_info[self.offer]) if self.offer
                  else "No relic on offer")
         self.button((60, 100, 780, 36), relic, self.buy, (120, 70, 150), 16,
@@ -367,17 +440,24 @@ class Game:
     # --- fight ---
     def start_fight(self):
         level = self.cat["level"]
-        pool = [e for e in self.enemies if e["level"] == level]
+        pool = [e for e in self.enemies if e["level"] == level and e["category"] != "Boss"]
         if not pool:
             hp, lo, hi, speed = STATS[level]
             pool = [dict(name=n, category="", health=hp, minAttack=lo, maxAttack=hi, speed=speed)
                     for n in ("Pop Quiz Goblin", "Exam Ogre", "Trivia Troll")]
-        self.enemy = random.choice(pool)
+        self.enemy = dict(self.boss or random.choice(pool))  # copy, so hard mode never alters the set
+        if self.hard:
+            self.enemy["health"] = round(self.enemy["health"] * HARD_HEALTH)
+            self.enemy["speed"] *= HARD_INTERVAL
         self.max_hp = self.hp = 100 + self.hp_up * 15
         self.foe_hp = self.enemy["health"]
         self.bonus_atk = self.streak = self.shake = 0
         self.foe_stun, self.my_stun, self.charge = float(self.init_up), 0.0, 0.0
         self.frozen = "hourglass" in self.relics  # enemy waits for your first answer
+        self.power, self.attacks = self.enemy.get("power"), 0
+        self.rage = 0.75 if self.power == "enrage" else 1
+        if self.power == "immune":
+            self.foe_stun, self.frozen = 0.0, False
         self.correct, self.missed, self.floats, self.q = set(), {}, [], None
         self.spared, self.struck = False, False
         self.feed, self.feed_colour = "Fight!", BLACK
@@ -388,9 +468,12 @@ class Game:
         unlocked = [q for c in self.visited for q in c["questions"]]
         chance = 0.25 - 0.05 * self.rand_up
         roll = random.random()
+        wild = WILD_CHANCE if self.wild else 0  # fixed, comes out of the non-random share
         if roll < chance:
             pool = unlocked
-        elif roll < chance + (1 - chance) / 2:
+        elif roll < chance + wild:
+            pool = random.choice(self.wild)
+        elif roll < chance + wild + (1 - chance - wild) / 2:
             pool = [q for q in self.selected if q["text"] not in self.correct]
         else:
             pool = self.selected
@@ -420,6 +503,8 @@ class Game:
             self.record(q, False)
             self.missed[q["text"]] = q
             self.streak = 0
+            if self.power == "enrage":
+                self.rage *= 2
             self.play("wrong")
             self.feed, self.feed_colour = f"Wrong! The answer is: {right}", (190, 30, 30)
             if "second_chance" in self.relics and not self.spared:
@@ -437,12 +522,20 @@ class Game:
         self.struck = True
         if "combo_charm" in self.relics and self.streak % 3 == 0:
             damage *= 2
+        if q.get("wild"):
+            damage += WILD_BONUS
+        if self.power == "armour":
+            damage = round(damage * 0.6)
+        elif self.power == "block":
+            damage = max(damage - 5, 0)
         self.foe_hp -= damage
-        self.bonus_atk += q["plusAttack"]
-        self.max_hp += q["plusHealth"]
-        heal = q["plusHealth"] + (1 if "vampire_fang" in self.relics else 0)
+        plus_atk, plus_hp = (0, 0) if self.power == "nullify" else (q["plusAttack"], q["plusHealth"])
+        self.bonus_atk += plus_atk
+        self.max_hp += plus_hp
+        heal = plus_hp + (1 if "vampire_fang" in self.relics else 0)
         self.hp = min(self.max_hp, self.hp + heal)
-        self.foe_stun += q["stunTime"]
+        if self.power != "immune":
+            self.foe_stun += q["stunTime"]
         self.correct.add(q["text"])
         self.record(q, True)
         self.play("correct")
@@ -475,9 +568,18 @@ class Game:
             hit = random.randint(self.enemy["minAttack"], self.enemy["maxAttack"])
             if self.enemy["category"] == self.cat["id"]:
                 hit *= 1.2
+            if self.hard:
+                hit *= HARD_DAMAGE
             if "iron_shield" in self.relics:
                 hit *= 0.8
-            hit = round(hit)
+            if self.power == "brutal":
+                hit *= 1.25
+            hit = round(hit * self.rage)
+            self.attacks += 1
+            if self.power == "leech" and self.attacks % 3 == 0:
+                self.foe_hp = min(self.enemy["health"], self.foe_hp + hit)
+                self.float_text(f"+{hit}", 670, (20, 130, 40))
+                return
             self.hp -= hit
             self.shake = 0.25
             self.float_text(f"-{hit}", 230, (190, 50, 50))
@@ -498,7 +600,9 @@ class Game:
 
     def fight(self):
         bonus = "  (+20% damage)" if self.enemy["category"] == self.cat["id"] else ""
-        self.text(self.enemy["name"] + bonus, 15, 28)
+        self.text(("HARD: " if self.hard else "") + self.enemy["name"] + bonus, 15, 28)
+        if self.power:
+            self.text("BOSS: " + self.enemy["desc"], 48, 16, (120, 70, 150))
         self.bar(40, 70, self.hp, self.max_hp, "You", (40, 150, 70))
         self.bar(480, 70, self.foe_hp, self.enemy["health"], "Enemy", (190, 50, 50))
         charge = min(self.charge / self.enemy["speed"], 1)  # enemy attack meter
@@ -523,7 +627,7 @@ class Game:
     def win(self):
         log(f"FIGHT WON\t{self.cat['id']}\t{self.enemy['name']}")
         if len(self.visited) == len(self.cats):
-            log(f"RUN WON\t{datetime.now():%Y-%m-%d %H:%M}")
+            log(f"RUN WON\t{datetime.now():%Y-%m-%d %H:%M}" + ("\tHARD" if self.hard else ""))
         else:
             self.points += 1
         self.play("win")
@@ -583,7 +687,7 @@ class Game:
             self.muted = not self.muted
             pygame.mixer.get_init() and pygame.mixer.stop()
         elif e.type == pygame.KEYDOWN and e.key in (pygame.K_1, pygame.K_2, pygame.K_3,
-                                                  pygame.K_4, pygame.K_5):
+                                                  pygame.K_4, pygame.K_5, pygame.K_6):
             self.answer(e.key - pygame.K_1)
 
     def run(self):

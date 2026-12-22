@@ -1,0 +1,614 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <category>
+    <id>Dogs</id>
+    <colourId r="180" g="120" b="60">Dogs</colourId>
+    <level>1</level>
+    <mainText>A young dog is called a puppy.&lt;br/&gt;Chocolate is poisonous to dogs.&lt;br/&gt;Adult dogs usually have 42 teeth.</mainText>
+    <questions>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is a young dog called?</questionText>
+        <answerList>
+          <answer>Puppy</answer>
+          <answer>Kitten</answer>
+          <answer>Kit</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which of these foods is poisonous to dogs?</questionText>
+        <answerList>
+          <answer>Chocolate</answer>
+          <answer>Carrot</answer>
+          <answer>Plain rice</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>How many teeth does an adult dog usually have?</questionText>
+        <answerList>
+          <answer>42</answer>
+          <answer>30</answer>
+          <answer>32</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Cats</id>
+    <colourId r="220" g="130" b="40">Cats</colourId>
+    <level>2</level>
+    <mainText>Cats are obligate carnivores, so they must eat meat.&lt;br/&gt;Lilies are highly poisonous to cats.&lt;br/&gt;Adult cats usually have 30 teeth.</mainText>
+    <questions>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What type of eater is a cat?</questionText>
+        <answerList>
+          <answer>Obligate carnivore</answer>
+          <answer>Herbivore</answer>
+          <answer>Insectivore</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which flower is highly poisonous to cats?</questionText>
+        <answerList>
+          <answer>Lily</answer>
+          <answer>Rose</answer>
+          <answer>Sunflower</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>How many teeth does an adult cat usually have?</questionText>
+        <answerList>
+          <answer>30</answer>
+          <answer>42</answer>
+          <answer>20</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Goldfish</id>
+    <colourId r="230" g="90" b="40">Goldfish</colourId>
+    <level>2</level>
+    <mainText>Goldfish belong to the carp family.&lt;br/&gt;Goldfish have no eyelids.&lt;br/&gt;They need a large filtered tank rather than a bowl.</mainText>
+    <questions>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which family do goldfish belong to?</questionText>
+        <answerList>
+          <answer>Carp</answer>
+          <answer>Salmon</answer>
+          <answer>Catfish</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which of these do goldfish lack?</questionText>
+        <answerList>
+          <answer>Eyelids</answer>
+          <answer>Fins</answer>
+          <answer>Scales</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>16</minPower>
+        <maxPower>18</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What is the best home for a goldfish?</questionText>
+        <answerList>
+          <answer>A large filtered tank</answer>
+          <answer>A small bowl</answer>
+          <answer>A vase</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Rabbits</id>
+    <colourId r="150" g="150" b="160">Rabbits</colourId>
+    <level>2</level>
+    <mainText>Hay should make up most of a rabbit's diet.&lt;br/&gt;A female rabbit is called a doe.&lt;br/&gt;A rabbit's teeth grow throughout its life.</mainText>
+    <questions>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What should make up most of a rabbit's diet?</questionText>
+        <answerList>
+          <answer>Hay</answer>
+          <answer>Carrots</answer>
+          <answer>Lettuce</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is a female rabbit called?</questionText>
+        <answerList>
+          <answer>Doe</answer>
+          <answer>Sow</answer>
+          <answer>Queen</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What keeps happening to a rabbit's teeth all its life?</questionText>
+        <answerList>
+          <answer>They keep growing</answer>
+          <answer>They fall out yearly</answer>
+          <answer>They turn orange</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Hamsters</id>
+    <colourId r="210" g="160" b="90">Hamsters</colourId>
+    <level>3</level>
+    <mainText>Hamsters carry food in their cheek pouches.&lt;br/&gt;Adult Syrian hamsters should live alone.&lt;br/&gt;Hamsters are mostly active at night.</mainText>
+    <questions>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Where does a hamster carry food?</questionText>
+        <answerList>
+          <answer>Cheek pouches</answer>
+          <answer>Tail</answer>
+          <answer>Belly pouch</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>27</minPower>
+        <maxPower>29</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>How should an adult Syrian hamster be housed?</questionText>
+        <answerList>
+          <answer>Alone</answer>
+          <answer>In pairs</answer>
+          <answer>In large groups</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>When are hamsters mostly active?</questionText>
+        <answerList>
+          <answer>At night</answer>
+          <answer>At midday</answer>
+          <answer>All afternoon</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Guinea Pigs</id>
+    <colourId r="160" g="90" b="60">Guinea</colourId>
+    <level>3</level>
+    <mainText>Guinea pigs cannot make their own vitamin C.&lt;br/&gt;A baby guinea pig is called a pup.&lt;br/&gt;Guinea pigs originally come from South America.</mainText>
+    <questions>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which vitamin must a guinea pig get from food?</questionText>
+        <answerList>
+          <answer>Vitamin C</answer>
+          <answer>Vitamin D</answer>
+          <answer>Vitamin K</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is a baby guinea pig called?</questionText>
+        <answerList>
+          <answer>Pup</answer>
+          <answer>Cub</answer>
+          <answer>Joey</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>27</minPower>
+        <maxPower>29</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Where do guinea pigs originally come from?</questionText>
+        <answerList>
+          <answer>South America</answer>
+          <answer>West Africa</answer>
+          <answer>Southeast Asia</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Budgies</id>
+    <colourId r="60" g="170" b="90">Budgies</colourId>
+    <level>3</level>
+    <mainText>Wild budgies come from Australia.&lt;br/&gt;Avocado is poisonous to budgies.&lt;br/&gt;A budgie is a small species of parakeet.</mainText>
+    <questions>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>Which country do wild budgies come from?</questionText>
+        <answerList>
+          <answer>Australia</answer>
+          <answer>Brazil</answer>
+          <answer>India</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which food is poisonous to budgies?</questionText>
+        <answerList>
+          <answer>Avocado</answer>
+          <answer>Millet</answer>
+          <answer>Spinach</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>A budgie is a small kind of what?</questionText>
+        <answerList>
+          <answer>Parakeet</answer>
+          <answer>Finch</answer>
+          <answer>Canary</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Tortoises</id>
+    <colourId r="100" g="120" b="60">Tortoises</colourId>
+    <level>4</level>
+    <mainText>The top of a tortoise's shell is the carapace.&lt;br/&gt;Indoor tortoises need UVB light.&lt;br/&gt;Tortoises live on land.</mainText>
+    <questions>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What is the top of a tortoise's shell called?</questionText>
+        <answerList>
+          <answer>Carapace</answer>
+          <answer>Plastron</answer>
+          <answer>Scute ring</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which light does an indoor tortoise need?</questionText>
+        <answerList>
+          <answer>UVB</answer>
+          <answer>Infrared only</answer>
+          <answer>Blue LED</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>31</minPower>
+        <maxPower>33</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Where do tortoises live?</questionText>
+        <answerList>
+          <answer>On land</answer>
+          <answer>In the open sea</answer>
+          <answer>In rivers only</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Gerbils</id>
+    <colourId r="190" g="140" b="110">Gerbils</colourId>
+    <level>4</level>
+    <mainText>Gerbils are social and do best in same-sex pairs or groups.&lt;br/&gt;Gerbils love to dig burrows.&lt;br/&gt;A gerbil thumps its hind feet to warn others.</mainText>
+    <questions>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>How do gerbils do best?</questionText>
+        <answerList>
+          <answer>In same-sex pairs</answer>
+          <answer>Completely alone</answer>
+          <answer>In mixed large groups</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What natural behaviour should a gerbil home allow?</questionText>
+        <answerList>
+          <answer>Digging</answer>
+          <answer>Swimming</answer>
+          <answer>Flying</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>How does a gerbil warn others?</questionText>
+        <answerList>
+          <answer>Thumping its hind feet</answer>
+          <answer>Purring</answer>
+          <answer>Barking</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Ferrets</id>
+    <colourId r="120" g="100" b="140">Ferrets</colourId>
+    <level>4</level>
+    <mainText>A male ferret is called a hob.&lt;br/&gt;A female ferret is called a jill.&lt;br/&gt;A group of ferrets is called a business.</mainText>
+    <questions>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is a male ferret called?</questionText>
+        <answerList>
+          <answer>Hob</answer>
+          <answer>Buck</answer>
+          <answer>Boar</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>31</minPower>
+        <maxPower>33</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is a female ferret called?</questionText>
+        <answerList>
+          <answer>Jill</answer>
+          <answer>Vixen</answer>
+          <answer>Hen</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>What is a group of ferrets called?</questionText>
+        <answerList>
+          <answer>A business</answer>
+          <answer>A parliament</answer>
+          <answer>A pride</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Leopard Geckos</id>
+    <colourId r="220" g="190" b="50">Leopard</colourId>
+    <level>5</level>
+    <mainText>Leopard geckos store fat in their tails.&lt;br/&gt;Unlike many geckos, they have eyelids.&lt;br/&gt;They can drop their tails to escape danger.</mainText>
+    <questions>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Where does a leopard gecko store fat?</questionText>
+        <answerList>
+          <answer>In its tail</answer>
+          <answer>In its cheeks</answer>
+          <answer>In a hump</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>28</minPower>
+        <maxPower>30</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What does a leopard gecko have that many geckos lack?</questionText>
+        <answerList>
+          <answer>Eyelids</answer>
+          <answer>Legs</answer>
+          <answer>A tongue</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>30</minPower>
+        <maxPower>32</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What can a leopard gecko drop to escape danger?</questionText>
+        <answerList>
+          <answer>Its tail</answer>
+          <answer>Its scales only</answer>
+          <answer>A leg</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Corn Snakes</id>
+    <colourId r="200" g="70" b="50">Corn</colourId>
+    <level>5</level>
+    <mainText>Corn snakes are native to North America.&lt;br/&gt;They kill prey by constriction.&lt;br/&gt;They shed their skin as they grow.</mainText>
+    <questions>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>Which continent are corn snakes native to?</questionText>
+        <answerList>
+          <answer>North America</answer>
+          <answer>Africa</answer>
+          <answer>Australia</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>How does a corn snake kill its prey?</questionText>
+        <answerList>
+          <answer>Constriction</answer>
+          <answer>Venom</answer>
+          <answer>Stinging</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>35</minPower>
+        <maxPower>37</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What does a corn snake shed as it grows?</questionText>
+        <answerList>
+          <answer>Its skin</answer>
+          <answer>Its teeth only</answer>
+          <answer>Its ribs</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Chinchillas</id>
+    <colourId r="110" g="110" b="130">Chinchillas</colourId>
+    <level>6</level>
+    <mainText>Chinchillas clean their fur with dust baths.&lt;br/&gt;Wild chinchillas come from the Andes.&lt;br/&gt;Their fur is extremely dense.</mainText>
+    <questions>
+      <question>
+        <minPower>28</minPower>
+        <maxPower>30</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>How should a chinchilla clean its fur?</questionText>
+        <answerList>
+          <answer>Dust baths</answer>
+          <answer>Water baths</answer>
+          <answer>Shampoo</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>30</minPower>
+        <maxPower>32</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which mountains do wild chinchillas come from?</questionText>
+        <answerList>
+          <answer>Andes</answer>
+          <answer>Alps</answer>
+          <answer>Himalayas</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>30</minPower>
+        <maxPower>32</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is notable about chinchilla fur?</questionText>
+        <answerList>
+          <answer>It is extremely dense</answer>
+          <answer>It is waterproof scales</answer>
+          <answer>It is very sparse</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+</root>

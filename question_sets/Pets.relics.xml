@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <relic>
+    <id>second_chance</id>
+    <name>Second Chance</name>
+    <description>Your first wrong answer each fight does not stun</description>
+  </relic>
+  <relic>
+    <id>combo_charm</id>
+    <name>Combo Charm</name>
+    <description>Every 3rd correct answer in a row does double damage</description>
+  </relic>
+  <relic>
+    <id>vampire_fang</id>
+    <name>Vampire Fang</name>
+    <description>Heal 1 for each correct answer</description>
+  </relic>
+  <relic>
+    <id>iron_shield</id>
+    <name>Iron Shield</name>
+    <description>Take 10% less damage</description>
+  </relic>
+  <relic>
+    <id>quick_recovery</id>
+    <name>Quick Recovery</name>
+    <description>Wrong answers stun for half as long</description>
+  </relic>
+  <relic>
+    <id>opening_strike</id>
+    <name>Opening Strike</name>
+    <description>First correct answer each fight does +25 damage</description>
+  </relic>
+  <relic>
+    <id>sharpened_quill</id>
+    <name>Sharpened Quill</name>
+    <description>Every correct answer does +2-5 damage</description>
+  </relic>
+  <relic>
+    <id>hourglass</id>
+    <name>Hourglass</name>
+    <description>Enemies are stunned until you answer your first question</description>
+  </relic>
+  <relic>
+    <id>phoenix_feather</id>
+    <name>Phoenix Feather</name>
+    <description>Once per run, survive a killing blow with 25 health</description>
+  </relic>
+</root>

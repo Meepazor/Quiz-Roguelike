@@ -29,6 +29,11 @@ WILD_CHANCE, WILD_BONUS, WILD_COLOUR = 0.05, 10, "#000000"
 def log_path(name):
     return LOGS / OLD_LOGS.get(name, f"progress_log_pygame_{name}.txt")
 
+COMBINED = LOGS / "combined_log.txt"  # one line per winning run, across all sets
+
+def combined_row(name, date, hard, wildcards, bosses):
+    return f"{name}\t{date}\tHard: {'on' if hard else 'off'}\tWildcards: {wildcards}\tBosses: {'on' if bosses else 'off'}"
+
 def move_old_logs():  # progress files used to sit next to the game
     LOGS.mkdir(exist_ok=True)
     for old in HERE.glob("progress_log_pygame*.txt"):
@@ -265,6 +270,75 @@ class Game:
             self.button((30, 325, 50, 70), "<", lambda: self.turn(-1), size=28, on=self.page > 0)
             self.button((820, 325, 50, 70), ">", lambda: self.turn(1), size=28, on=self.page < pages - 1)
             self.text(f"Page {self.page + 1} of {pages}", 612, 16)
+        if not COMBINED.exists():
+            self.button((20, 20, 90, 32), "Sync", self.sync, size=16)
+        self.help_button(names)  # last, so the pop-up covers the cards
+
+    def unlocked_help(self, names):
+        """(title, explanation) for each extra that is available on any set."""
+        hard = wild = False
+        for name in names:
+            path = log_path(name)
+            lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+            if not any(l.startswith("RUN WON") for l in lines):
+                continue
+            hard = True
+            if name != RANDOM:
+                answered = {l.split("\t")[2] for l in lines if l.startswith("CORRECT\t")}
+                wild = wild or all(q["text"] in answered for c in self.sets[name][0]
+                                   for q in c["questions"] if not q["hard"])
+        entries = [
+            (hard, "Hard mode", "Enemies have more health, hit harder and attack faster. Adds difficult "
+                   "questions and answers where a set has them, and allows a bigger question pool."),
+            (wild, "Wildcard", "Switch on a 100% complete set to mix its questions into other sets' runs. "
+                   f"{WILD_CHANCE:.0%} chance in total, shown in black, +{WILD_BONUS} damage."),
+            (self.bosses_unlocked(), "Bosses", "The last fight of each level from 2 to 6 is a boss "
+                                               "with a special power.")]
+        return [(title, text) for on, title, text in entries if on]
+
+    def help_button(self, names):
+        entries = self.unlocked_help(names)
+        if not entries:
+            return
+        icon = pygame.Rect(848, 20, 32, 32)
+        pygame.draw.circle(self.screen, (60, 70, 90), icon.center, 16)
+        self.text("i", 24, 20, WHITE, icon.centerx)
+        if not icon.collidepoint(pygame.mouse.get_pos()):
+            return
+        height = 16 + sum(30 + 22 * len(self.wrap(text, 16, 390)) for _, text in entries)
+        box = pygame.Rect(460, 58, 420, height)
+        pygame.draw.rect(self.screen, WHITE, box, border_radius=10)
+        pygame.draw.rect(self.screen, (60, 70, 90), box, 2, border_radius=10)
+        y = box.y + 12
+        for title, text in entries:
+            y = self.text(title, y, 20, x=475, width=390, centre=False)
+            y = self.text(text, y, 16, x=475, width=390, centre=False) + 4
+
+    def sync(self):
+        """Build the combined log from the per-set logs."""
+        boss_names = {e["name"] for _, enemies, _ in self.sets.values()
+                      for e in enemies if e["category"] == "Boss"}
+        rows = []
+        for name in [*self.sets, RANDOM]:
+            path = log_path(name)
+            if not path.exists():
+                continue
+            own = {c["id"] for c in self.sets[name][0]} if name in self.sets else None
+            boss = wild = False
+            for line in path.read_text(encoding="utf-8").splitlines():
+                part = line.split("\t")
+                if part[0] == "RUN STARTED":
+                    boss = wild = False
+                elif part[0] == "FIGHT WON" and part[-1] in boss_names:
+                    boss = True
+                elif part[0] in ("CORRECT", "WRONG") and own and part[1] not in own:
+                    wild = True  # a question from outside this set
+                elif part[0] == "RUN WON":
+                    # no sign of a wildcard does not prove they were off
+                    rows.append((part[1], combined_row(name, part[1], "HARD" in part,
+                                 "on (sets not recorded)" if wild else "unknown", boss)))
+        LOGS.mkdir(exist_ok=True)
+        COMBINED.write_text("".join(row + "\n" for _, row in sorted(rows)), encoding="utf-8")
 
     def turn(self, step):
         self.page += step
@@ -298,6 +372,7 @@ class Game:
     def choose(self, name):
         global LOG
         LOG = log_path(name)
+        self.set_name = name
         cats, self.enemies, self.relic_info = (
             self.random_set() if name == RANDOM else self.sets[name])
         self.hard = name in self.hard_on
@@ -628,7 +703,13 @@ class Game:
     def win(self):
         log(f"FIGHT WON\t{self.cat['id']}\t{self.enemy['name']}")
         if len(self.visited) == len(self.cats):
-            log(f"RUN WON\t{datetime.now():%Y-%m-%d %H:%M}" + ("\tHARD" if self.hard else ""))
+            if not COMBINED.exists():
+                self.sync()  # keep earlier wins, before this one is logged
+            date = f"{datetime.now():%Y-%m-%d %H:%M}"
+            log(f"RUN WON\t{date}" + ("\tHARD" if self.hard else ""))
+            wildcards = ", ".join(sorted(self.wild_on - {self.set_name})) or "none"
+            with COMBINED.open("a", encoding="utf-8") as f:
+                f.write(combined_row(self.set_name, date, self.hard, wildcards, self.bosses_on) + "\n")
         else:
             self.points += 1
         self.play("win")

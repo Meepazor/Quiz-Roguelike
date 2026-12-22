@@ -31,8 +31,8 @@ def log_path(name):
 
 COMBINED = LOGS / "combined_log.txt"  # one line per winning run, across all sets
 
-def combined_row(name, date, hard, wildcards, bosses):
-    return f"{name}\t{date}\tHard: {'on' if hard else 'off'}\tWildcards: {wildcards}\tBosses: {'on' if bosses else 'off'}"
+def combined_row(name, date, hard, wildcards, bosses, no_hints):
+    return f"{name}\t{date}\tHard: {'on' if hard else 'off'}\tWildcards: {wildcards}\tBosses: {'on' if bosses else 'off'}\tNo Hints: {'on' if no_hints else 'off'}"
 
 def move_old_logs():  # progress files used to sit next to the game
     LOGS.mkdir(exist_ok=True)
@@ -164,6 +164,7 @@ class Game:
         self.hard_on, self.hard = set(), False  # set names switched to hard
         self.wild_on, self.wild = set(), []  # sets switched on as wildcards
         self.bosses_on, self.boss = False, None
+        self.nohints_on = False
 
     def play(self, name):
         if not self.muted and name in self.sounds:
@@ -229,50 +230,91 @@ class Game:
                 self.text("A different mix of categories from every set each run", y + 52, 16,
                           x=140, width=440, centre=False)
             else:
-                pygame.draw.rect(self.screen, GREY, (140, y + 58, 320, 8), border_radius=4)
+                pygame.draw.rect(self.screen, GREY, (140, y + 58, 440, 8), border_radius=4)
                 if known:
                     pygame.draw.rect(self.screen, (40, 150, 70),
-                                     (140, y + 58, 320 * known // len(texts), 8), border_radius=4)
-                self.text("100% COMPLETE" if done else f"Answered {known}/{len(texts)}", y + 52, 16,
-                          (20, 130, 40) if done else BLACK, x=700, width=180)
-            self.hits.append((card, lambda n=name: self.choose(n)))
-            if wins:  # hard switch, added after the card so it takes the click
-                on = name in self.hard_on
-                switch = pygame.Rect(480, y + 14, 46, 22)
-                pygame.draw.rect(self.screen, (190, 40, 40) if on else GREY, switch, border_radius=11)
-                pygame.draw.circle(self.screen, WHITE, (switch.right - 11 if on else switch.x + 11,
-                                                        switch.centery), 9)
-                self.text("Hard", y + 16, 16, (190, 40, 40) if on else BLACK, x=556, width=50)
-                self.hits.append((pygame.Rect(474, y + 8, 140, 34),
-                                  lambda n=name: self.hard_on.symmetric_difference_update({n})))
-            if done:  # completed sets can be used as wildcards
-                on = name in self.wild_on
-                switch = pygame.Rect(480, y + 47, 46, 22)
-                pygame.draw.rect(self.screen, BLACK if on else GREY, switch, border_radius=11)
-                pygame.draw.circle(self.screen, WHITE, (switch.right - 11 if on else switch.x + 11,
-                                                        switch.centery), 9)
-                self.text("Wildcard", y + 49, 16, x=570, width=80)
-                self.hits.append((pygame.Rect(474, y + 42, 140, 34),
-                                  lambda n=name: self.wild_on.symmetric_difference_update({n})))
+                                     (140, y + 58, 440 * known // len(texts), 8), border_radius=4)
+                if done:
+                    self.text("100% COMPLETE", y + 52, 16, (20, 130, 40), x=700, width=180)
+                elif known == len(texts):
+                    self.text("Win a run for 100%", y + 52, 16, x=700, width=180)
+            self.hits.append((card, lambda n=name: self.pick(n)))
+            if name != RANDOM and known < len(texts):  # added after the card so it gets the click
+                self.button((610, y + 44, 180, 30), f"{len(texts) - known} missing - view",
+                            lambda n=name: self.show_missing(n), size=16)
         self.text("Quiz Roguelike", 24, 40)
         self.text("Choose a question set to start a new run", 80, 20)
         if self.bad:
             self.text("Could not load: " + ", ".join(self.bad), 108, 16, (190, 30, 30))
-        if self.bosses_unlocked():
-            on = self.bosses_on
-            switch = pygame.Rect(30, 612, 46, 22)
-            pygame.draw.rect(self.screen, (120, 70, 150) if on else GREY, switch, border_radius=11)
-            pygame.draw.circle(self.screen, WHITE, (switch.right - 11 if on else switch.x + 11,
-                                                    switch.centery), 9)
-            self.text("Bosses", 614, 16, x=115, width=70)
-            self.hits.append((pygame.Rect(24, 606, 130, 34), self.toggle_bosses))
         if pages > 1:
             self.button((30, 325, 50, 70), "<", lambda: self.turn(-1), size=28, on=self.page > 0)
             self.button((820, 325, 50, 70), ">", lambda: self.turn(1), size=28, on=self.page < pages - 1)
             self.text(f"Page {self.page + 1} of {pages}", 612, 16)
         if not COMBINED.exists():
             self.button((20, 20, 90, 32), "Sync", self.sync, size=16)
-        self.help_button(names)  # last, so the pop-up covers the cards
+
+    # --- run settings ---
+    def log_lines(self, name):
+        path = log_path(name)
+        return path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+
+    def won_set(self, name):
+        return any(l.startswith("RUN WON") for l in self.log_lines(name))
+
+    def completed(self, name):
+        lines = self.log_lines(name)
+        answered = {l.split("\t")[2] for l in lines if l.startswith("CORRECT\t")}
+        return self.won_set(name) and all(q["text"] in answered for c in self.sets[name][0]
+                                          for q in c["questions"] if not q["hard"])
+
+    def nohints_available(self, name):  # once any other setting is, for this set
+        return (self.won_set(name) or self.bosses_unlocked()
+                or any(n != name and self.completed(n) for n in self.sets))
+
+    def pick(self, name):
+        self.pending = name
+        self.can_hard = self.won_set(name)
+        self.can_boss = self.bosses_unlocked()
+        self.can_nohints = self.nohints_available(name)
+        self.can_wild = [n for n in self.sets if n != name and self.completed(n)]
+        if self.can_hard or self.can_boss or self.can_nohints or self.can_wild:
+            self.go(self.settings)
+        else:
+            self.choose(name)
+
+    def switch(self, x, y, label, on, action, colour):
+        track = pygame.Rect(x, y, 46, 22)
+        pygame.draw.rect(self.screen, colour if on else GREY, track, border_radius=11)
+        pygame.draw.circle(self.screen, WHITE, (track.right - 11 if on else track.x + 11, track.centery), 9)
+        self.text(label, y + 1, 16, x=x + 60, width=330, centre=False)
+        self.hits.append((pygame.Rect(x - 6, y - 8, 380, 38), action))
+
+    def settings(self):
+        name = self.pending
+        self.text(name, 24, 40)
+        self.text("Choose your settings for this run", 80, 20)
+        y = 140
+        if self.can_hard:
+            self.switch(260, y, "Hard", name in self.hard_on,
+                        lambda: self.hard_on.symmetric_difference_update({name}), (190, 40, 40))
+            y += 46
+        if self.can_boss:
+            self.switch(260, y, "Bosses", self.bosses_on, self.toggle_bosses, (120, 70, 150))
+            y += 46
+        if self.can_nohints:
+            self.switch(260, y, "No Hints", self.nohints_on, self.toggle_nohints, (40, 110, 180))
+            y += 46
+        if self.can_wild:
+            self.text("Wildcard sets", y + 10, 20)
+            for i, other in enumerate(self.can_wild):
+                self.switch(80 + i % 2 * 400, y + 50 + i // 2 * 40, other, other in self.wild_on,
+                            lambda o=other: self.wild_on.symmetric_difference_update({o}), BLACK)
+        self.button((230, 570, 200, 48), "Back", lambda: self.go(self.title), (110, 110, 120))
+        self.button((470, 570, 200, 48), "Start run", lambda: self.choose(name))
+        self.help_button([*self.sets, RANDOM])  # last, so the pop-up covers the switches
+
+    def toggle_nohints(self):
+        self.nohints_on = not self.nohints_on
 
     def unlocked_help(self, names):
         """(title, explanation) for each extra that is available on any set."""
@@ -293,7 +335,9 @@ class Game:
             (wild, "Wildcard", "Switch on a 100% complete set to mix its questions into other sets' runs. "
                    f"{WILD_CHANCE:.0%} chance in total, shown in black, +{WILD_BONUS} damage."),
             (self.bosses_unlocked(), "Bosses", "The last fight of each level from 2 to 6 is a boss "
-                                               "with a special power.")]
+                                               "with a special power."),
+            (hard or wild or self.bosses_unlocked(), "No Hints",
+             "Hides the information text in the shop and skips it before fights, except before a boss.")]
         return [(title, text) for on, title, text in entries if on]
 
     def help_button(self, names):
@@ -336,9 +380,38 @@ class Game:
                 elif part[0] == "RUN WON":
                     # no sign of a wildcard does not prove they were off
                     rows.append((part[1], combined_row(name, part[1], "HARD" in part,
-                                 "on (sets not recorded)" if wild else "unknown", boss)))
+                                 "on (sets not recorded)" if wild else "unknown", boss, "NOHINTS" in part)))
         LOGS.mkdir(exist_ok=True)
         COMBINED.write_text("".join(row + "\n" for _, row in sorted(rows)), encoding="utf-8")
+
+    def unanswered(self, c, answered):
+        """Questions in a category that still count against 100%."""
+        return [q for q in c["questions"] if not q["hard"] and q["text"] not in answered]
+
+    def show_missing(self, name):
+        self.missing_name = name
+        self.go(self.missing_list)
+
+    def missing_list(self):
+        name = self.missing_name
+        answered = {l.split("\t")[2] for l in self.log_lines(name) if l.startswith("CORRECT\t")}
+        y = 150 - self.scroll
+        for c in sorted(self.sets[name][0], key=lambda c: c["level"]):
+            left = self.unanswered(c, answered)
+            if not left:
+                continue
+            y = self.text(f"Level {c['level']}: {c['id']}  ({len(left)})", y, 20, c["colour"], 60, 780, False) + 2
+            for q in left:
+                y = self.text(q["text"], y, 16, BLACK, 80, 760, False)
+            y += 14
+        self.max_scroll = max(0, y + self.scroll - 620)
+        pygame.draw.rect(self.screen, BG, (0, 0, 900, 140))  # header covers scrolled text
+        self.text(f"{name}: missing for 100%", 20, 28)
+        note = "Answer each of these correctly once in this set."
+        if not self.won_set(name):
+            note += " You also need to win a run."
+        self.text(note, 62, 16)
+        self.button((350, 92, 200, 40), "Back", lambda: self.go(self.title))
 
     def turn(self, step):
         self.page += step
@@ -376,6 +449,8 @@ class Game:
         cats, self.enemies, self.relic_info = (
             self.random_set() if name == RANDOM else self.sets[name])
         self.hard = name in self.hard_on
+        self.bosses = self.bosses_on and self.bosses_unlocked()
+        self.no_hints = self.nohints_on and self.nohints_available(name)
         self.cats = for_difficulty(cats, self.hard)
         self.wild = []  # one list of questions per wildcard set, never the set being played
         for other in sorted(self.wild_on - {name}):
@@ -415,18 +490,26 @@ class Game:
                 if open_:
                     self.hits.append((r, lambda c=c: self.enter(c)))
 
+    def answered_now(self):  # includes answers from the run in progress
+        return {text for text, (right, _) in self.history.items() if right}
+
     def enter(self, cat):
         self.cat = cat
         self.visited.append(cat)
         last = all(c in self.visited for c in self.cats if c["level"] == cat["level"])
         bosses = [e for e in self.enemies if e["category"] == "Boss" and e["level"] == cat["level"]]
-        self.boss = random.choice(bosses) if self.bosses_on and last and bosses else None
-        self.go(self.info)
+        self.boss = random.choice(bosses) if self.bosses and last and bosses else None
+        if not self.no_hints or self.boss:  # the boss warning is still worth showing
+            self.go(self.info)
+        elif len(self.visited) == 1:
+            self.first_fight()
+        else:
+            self.open_shop()
 
     def info(self):
         pygame.draw.rect(self.screen, self.cat["colour"], (0, 30, 900, 60))
         self.text(self.cat["id"], 44, 28, WHITE)
-        self.text(self.cat["text"], 140)
+        self.text("No Hints" if self.no_hints else self.cat["text"], 140)
         if self.boss:
             self.text(f"BOSS FIGHT: {self.boss['name']} - {self.boss['desc']}", 450, 20, (120, 70, 150))
         if len(self.visited) == 1:  # no shop on the first level
@@ -461,6 +544,10 @@ class Game:
         elif len(self.selected) < self.need:
             self.selected.append(q)
 
+    def pick_newest(self):
+        """Select the last questions in unlock order, replacing the current choice."""
+        self.selected = [q for c in self.visited for q in c["questions"]][-self.need:]
+
     def try_fight(self):
         if self.points and not self.confirm:
             self.confirm = True
@@ -475,12 +562,15 @@ class Game:
         top, y = 215, 225 - self.scroll
         for c in self.visited:
             y = self.text(f"{c['id']}", y, 28, c["colour"], 30, 830, False)
-            y = self.text(c["text"], y, 16, BLACK, 30, 830, False) + 8
+            if not self.no_hints:
+                y = self.text(c["text"], y, 16, BLACK, 30, 830, False) + 8
             for q in c["questions"]:
                 extras = "".join(f", {lbl} {q[k]}" for k, lbl in
                                  (("plusAttack", "+attack"), ("plusHealth", "+health"),
                                   ("stunTime", "stun")) if q[k])
                 label = f"{q['text']}  [{q['minPower']}-{q['maxPower']} dmg{extras}]"
+                needed = (self.set_name != RANDOM and not q["hard"]
+                          and q["text"] not in self.answered_now())
                 lines = self.wrap(label, 16, 780)
                 r = pygame.Rect(30, y, 840, len(lines) * 22 + 12)
                 pygame.draw.rect(self.screen, c["colour"], r, border_radius=6)
@@ -490,6 +580,9 @@ class Game:
                     pygame.draw.lines(self.screen, BLACK, False,
                                       [(tick.x+3, tick.y+9), (tick.x+7, tick.y+14), (tick.x+15, tick.y+4)], 3)
                 self.text(label, y + 8, 16, WHITE, 70, 780, False)
+                if needed:
+                    pygame.draw.circle(self.screen, (250, 200, 40), (870, r.y), 11)  # top right corner
+                    self.text("*", r.y - 9, 28 if 28 in self.fonts else 20, BLACK, 870)
                 if r.bottom > top:
                     self.hits.append((r.clip((0, top, 900, 650 - top)), lambda q=q: self.toggle(q)))
                 y = r.bottom + 6
@@ -509,8 +602,16 @@ class Game:
                  else "No relic on offer")
         self.button((60, 100, 780, 36), relic, self.buy, (120, 70, 150), 16,
                     on=self.points > 0 and self.offer is not None)
+        auto = pygame.Rect(244, 168, 48, 40)
+        self.button(auto, "AUTO", self.pick_newest, size=16)
         self.button((300, 168, 300, 40), "Click again to keep point" if self.confirm else "Fight!",
                     self.try_fight, on=len(self.selected) == self.need)
+        if auto.collidepoint(pygame.mouse.get_pos()):  # drawn last so it sits on top
+            tip = f"Selects the {self.need} newest questions you have unlocked, replacing your current picks."
+            box = pygame.Rect(150, 214, 320, 16 + 22 * len(self.wrap(tip, 16, 300)))
+            pygame.draw.rect(self.screen, WHITE, box, border_radius=8)
+            pygame.draw.rect(self.screen, (60, 70, 90), box, 2, border_radius=8)
+            self.text(tip, box.y + 10, 16, BLACK, 160, 300, False)
 
     # --- fight ---
     def start_fight(self):
@@ -706,10 +807,10 @@ class Game:
             if not COMBINED.exists():
                 self.sync()  # keep earlier wins, before this one is logged
             date = f"{datetime.now():%Y-%m-%d %H:%M}"
-            log(f"RUN WON\t{date}" + ("\tHARD" if self.hard else ""))
+            log(f"RUN WON\t{date}" + ("\tHARD" if self.hard else "") + ("\tNOHINTS" if self.no_hints else ""))
             wildcards = ", ".join(sorted(self.wild_on - {self.set_name})) or "none"
             with COMBINED.open("a", encoding="utf-8") as f:
-                f.write(combined_row(self.set_name, date, self.hard, wildcards, self.bosses_on) + "\n")
+                f.write(combined_row(self.set_name, date, self.hard, wildcards, self.bosses, self.no_hints) + "\n")
         else:
             self.points += 1
         self.play("win")
@@ -759,7 +860,7 @@ class Game:
                         self.play("click")
                     action()
                     break
-        elif e.type == pygame.MOUSEWHEEL and self.view in (self.shop, self.won, self.lost):
+        elif e.type == pygame.MOUSEWHEEL and self.view in (self.shop, self.won, self.lost, self.missing_list):
             self.scroll = max(0, min(self.max_scroll, self.scroll - e.y * 40))
         elif e.type == pygame.KEYDOWN and self.view == self.title and e.key in (pygame.K_LEFT, pygame.K_RIGHT):
             step = 1 if e.key == pygame.K_RIGHT else -1

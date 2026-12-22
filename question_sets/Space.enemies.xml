@@ -44,6 +44,6 @@
   <enemy name="The Executioner" category="Boss" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" power="brutal" desc="Deals 25% more damage" />
   <enemy name="The Unshakeable" category="Boss" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" power="immune" desc="Immune to stuns" />
   <enemy name="The Nullifier" category="Boss" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" power="nullify" desc="Your attack and health bonuses are disabled" />
-  <enemy name="The Berserker" category="Boss" level="5" health="459" minAttack="8" maxAttack="11" speed="3.8" power="enrage" desc="Deals 25% less damage, but each wrong answer doubles it" />
-  <enemy name="The Leech" category="Boss" level="6" health="648" minAttack="9" maxAttack="11" speed="4.2" power="leech" desc="Every third attack heals it instead" />
+  <enemy name="The Berserker" category="Boss" level="5" health="459" minAttack="8" maxAttack="11" speed="3.8" power="enrage" desc="Deals 25% less damage, but each wrong answer doubles its attack" />
+  <enemy name="The Leech" category="Boss" level="6" health="648" minAttack="9" maxAttack="11" speed="4.2" power="leech" desc="Every third attack from this boss heals it instead" />
 </enemies>

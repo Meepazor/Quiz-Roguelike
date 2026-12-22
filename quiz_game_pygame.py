@@ -12,30 +12,29 @@ HERE = Path(__file__).parent
 LOG = HERE / "progress_log_pygame.txt"
 
 # ---------- data ----------
-# Sets are question_sets/<Name>.xml, with optional <Name>.enemies.xml
+# Sets are question_sets/<Name>.xml, with optional <Name>.enemies.xml and <Name>.relics.xml
+# Sets without their own relics file use General Knowledge.relics.xml
+# A relic's <id> picks its effect in the code; <name> and <description> are only displayed
 OLD_LOGS = {"General Knowledge": "progress_log_pygame.txt", "World War II": "progress_log_pygame_ww2.txt"}
 # health, min attack, max attack, speed per level, for sets without enemies
 STATS = {1: (134,5,8,2.4), 2: (195,6,8,2.8), 3: (254,7,9,3.0), 4: (360,8,10,3.6), 5: (459,8,11,3.8), 6: (648,9,11,4.2)}
-RELICS = {"Second Chance": "your first wrong answer each fight does not stun",
-          "Combo Charm": "every 3rd correct answer in a row does double damage",
-          "Vampire Fang": "heal 1 for each correct answer",
-          "Iron Shield": "take 20% less damage",
-          "Quick Recovery": "wrong answers stun for half as long",
-          "Opening Strike": "first correct answer each fight does +25 damage"}
-
 def log_path(name):
     return HERE / OLD_LOGS.get(name, f"progress_log_pygame_{name}.txt")
 
 def find_sets():
     sets, bad = {}, []
     for f in sorted((HERE / "question_sets").glob("*.xml")):
-        if f.name.endswith(".enemies.xml"):
+        if f.name.endswith((".enemies.xml", ".relics.xml")):
             continue
         try:
             cats = load_categories(f)
             assert cats and all(c["questions"] for c in cats)
             ef = f.with_name(f.stem + ".enemies.xml")
-            sets[f.stem] = (cats, load_enemies(ef) if ef.exists() else [])
+            rf = f.with_name(f.stem + ".relics.xml")
+            if not rf.exists():
+                rf = f.with_name("General Knowledge.relics.xml")
+            sets[f.stem] = (cats, load_enemies(ef) if ef.exists() else [],
+                            load_relics(rf) if rf.exists() else {})
         except Exception as error:
             print(f"Skipped {f.name}: {error!r}")
             bad.append(f.name)
@@ -74,6 +73,10 @@ def load_enemies(filename):
         d["speed"] = float(d["speed"])
         out.append(d)
     return out
+
+def load_relics(filename):  # id -> (name, description)
+    return {r.findtext("id"): (r.findtext("name"), r.findtext("description"))
+            for r in ET.parse(HERE / filename).getroot().findall("relic")}
 
 def log(line):
     with LOG.open("a", encoding="utf-8") as f:
@@ -167,7 +170,7 @@ class Game:
         self.text("Choose a question set to start a new run", 110, 28)
         if self.bad:
             self.text("Could not load: " + ", ".join(self.bad), 148, 16)
-        for i, (name, (cats, _)) in enumerate(self.sets.items()):
+        for i, (name, (cats, _, _)) in enumerate(self.sets.items()):
             y = 180 + i * 100 - self.scroll
             if y < 180:
                 continue
@@ -183,13 +186,14 @@ class Game:
     def choose(self, name):
         global LOG
         LOG = log_path(name)
-        self.cats, self.enemies = self.sets[name]
+        self.cats, self.enemies, self.relic_info = self.sets[name]
         self.history = history()
         self.new_run()
 
     def new_run(self):
         self.visited, self.selected = [], []
         self.relics = set()
+        self.revived = False
         self.points = self.atk = self.hp_up = self.rand_up = self.init_up = 0
         log(f"RUN STARTED\t{datetime.now():%Y-%m-%d %H:%M}")
         self.go(self.map)
@@ -234,7 +238,7 @@ class Game:
         self.start_fight()
 
     def open_shop(self):
-        left = [r for r in RELICS if r not in self.relics]
+        left = [r for r in self.relic_info if r not in self.relics]
         self.offer = random.choice(left) if left else None
         self.go(self.shop)
 
@@ -297,7 +301,8 @@ class Game:
             on = self.points > 0 and not (attr == "rand_up" and self.rand_up >= 5)
             self.button((20 + i * 218, 50, 206, 44), label, lambda a=attr: self.upgrade(a), size=16, on=on)
         self.text(f"Selected {len(self.selected)}/{self.need}  (scroll for more)", 142)
-        relic = f"Relic - {self.offer}: {RELICS[self.offer]}" if self.offer else "No relic on offer"
+        relic = ("Relic - {}: {}".format(*self.relic_info[self.offer]) if self.offer
+                 else "No relic on offer")
         self.button((60, 100, 780, 36), relic, self.buy, (120, 70, 150), 16,
                     on=self.points > 0 and self.offer is not None)
         self.button((300, 168, 300, 40), "Click again to keep point" if self.confirm else "Fight!",
@@ -316,6 +321,8 @@ class Game:
         self.foe_hp = self.enemy["health"]
         self.bonus_atk = self.streak = self.shake = 0
         self.foe_stun, self.my_stun, self.charge = float(self.init_up), 0.0, 0.0
+        if "hourglass" in self.relics:
+            self.foe_stun += 5
         self.correct, self.missed, self.floats, self.q = set(), {}, [], None
         self.spared, self.struck = False, False
         self.feed, self.feed_colour = "Fight!", BLACK
@@ -359,23 +366,25 @@ class Game:
             self.streak = 0
             self.play("wrong")
             self.feed, self.feed_colour = f"Wrong! The answer is: {right}", (190, 30, 30)
-            if "Second Chance" in self.relics and not self.spared:
+            if "second_chance" in self.relics and not self.spared:
                 self.spared = True
                 self.next_question()
             else:
-                self.my_stun = 2.5 if "Quick Recovery" in self.relics else 5.0
+                self.my_stun = 2.5 if "quick_recovery" in self.relics else 5.0
             return
         self.streak += 1
         damage = random.randint(q["minPower"], q["maxPower"]) + self.atk * 3 + self.bonus_atk
-        if "Opening Strike" in self.relics and not self.struck:
+        if "sharpened_quill" in self.relics:
+            damage += 5
+        if "opening_strike" in self.relics and not self.struck:
             damage += 25
         self.struck = True
-        if "Combo Charm" in self.relics and self.streak % 3 == 0:
+        if "combo_charm" in self.relics and self.streak % 3 == 0:
             damage *= 2
         self.foe_hp -= damage
         self.bonus_atk += q["plusAttack"]
         self.max_hp += q["plusHealth"]
-        heal = q["plusHealth"] + (1 if "Vampire Fang" in self.relics else 0)
+        heal = q["plusHealth"] + (1 if "vampire_fang" in self.relics else 0)
         self.hp = min(self.max_hp, self.hp + heal)
         self.foe_stun += q["stunTime"]
         self.correct.add(q["text"])
@@ -408,13 +417,17 @@ class Game:
             hit = random.randint(self.enemy["minAttack"], self.enemy["maxAttack"])
             if self.enemy["category"] == self.cat["id"]:
                 hit *= 1.2
-            if "Iron Shield" in self.relics:
+            if "iron_shield" in self.relics:
                 hit *= 0.8
             hit = round(hit)
             self.hp -= hit
             self.shake = 0.25
             self.float_text(f"-{hit}", 230, (190, 50, 50))
             self.play("hit")
+            if self.hp <= 0 and "phoenix_feather" in self.relics and not self.revived:
+                self.revived = True
+                self.hp = 25
+                self.feed, self.feed_colour = "Phoenix Feather saved you!", (20, 130, 40)
             if self.hp <= 0:
                 log(f"RUN LOST\t{datetime.now():%Y-%m-%d %H:%M}\t{self.cat['id']}")
                 self.play("lose")
@@ -443,7 +456,7 @@ class Game:
             self.button((150, 340 + i * 72, 600, 60), f"{i + 1}. {a}",
                         lambda i=i: self.answer(i), on=self.my_stun <= 0)
         if self.relics:
-            self.text("Relics: " + ", ".join(sorted(self.relics)), 565, 16)
+            self.text("Relics: " + ", ".join(sorted(self.relic_info[r][0] for r in self.relics)), 565, 16)
         for text, x, colour, age in self.floats:
             self.text(text, int(70 - age * 45), 40, colour, x)
 

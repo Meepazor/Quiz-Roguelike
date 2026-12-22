@@ -1,0 +1,952 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <category>
+    <id>The Night Sky</id>
+    <colourId r="40" g="50" b="110">Sky</colourId>
+    <level>1</level>
+    <mainText>The Sun is a star.&lt;br/&gt;Mars looks red because of rusty dust.&lt;br/&gt;Shooting stars are bits of rock burning up in the air.</mainText>
+    <questions>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which star is closest to Earth?</questionText>
+        <answerList>
+          <answer>Sun</answer>
+          <answer>Sirius</answer>
+          <answer>Polaris</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is Earth's natural satellite called?</questionText>
+        <answerList>
+          <answer>Moon</answer>
+          <answer>Titan</answer>
+          <answer>Phobos</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which planet is called the Red Planet?</questionText>
+        <answerList>
+          <answer>Mars</answer>
+          <answer>Venus</answer>
+          <answer>Jupiter</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which galaxy do we live in?</questionText>
+        <answerList>
+          <answer>Milky Way</answer>
+          <answer>Andromeda</answer>
+          <answer>Triangulum</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the common 'shooting star' really called?</questionText>
+        <answerList>
+          <answer>Meteor</answer>
+          <answer>Comet</answer>
+          <answer>Nebula</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Inner Planets</id>
+    <colourId r="190" g="100" b="50">Inner</colourId>
+    <level>2</level>
+    <mainText>Mercury orbits closest to the Sun.&lt;br/&gt;Venus has a thick atmosphere that traps heat.&lt;br/&gt;Mars has two small moons.</mainText>
+    <questions>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which planet is closest to the Sun?</questionText>
+        <answerList>
+          <answer>Mercury</answer>
+          <answer>Venus</answer>
+          <answer>Mars</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which planet has the hottest surface?</questionText>
+        <answerList>
+          <answer>Venus</answer>
+          <answer>Mercury</answer>
+          <answer>Mars</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which planet has the moons Phobos and Deimos?</questionText>
+        <answerList>
+          <answer>Mars</answer>
+          <answer>Venus</answer>
+          <answer>Mercury</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which planet has liquid water oceans on its surface?</questionText>
+        <answerList>
+          <answer>Earth</answer>
+          <answer>Mars</answer>
+          <answer>Venus</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which planet's day is longer than its year?</questionText>
+        <answerList>
+          <answer>Venus</answer>
+          <answer>Mercury</answer>
+          <answer>Mars</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Giant Planets</id>
+    <colourId r="170" g="130" b="70">Giants</colourId>
+    <level>2</level>
+    <mainText>Jupiter is bigger than all the other planets combined.&lt;br/&gt;Uranus is tipped on its side.&lt;br/&gt;Neptune is the most distant planet.</mainText>
+    <questions>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which is the largest planet?</questionText>
+        <answerList>
+          <answer>Jupiter</answer>
+          <answer>Saturn</answer>
+          <answer>Neptune</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which planet is famous for its bright rings?</questionText>
+        <answerList>
+          <answer>Saturn</answer>
+          <answer>Jupiter</answer>
+          <answer>Uranus</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>16</minPower>
+        <maxPower>18</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>Which planet is tipped on its side?</questionText>
+        <answerList>
+          <answer>Uranus</answer>
+          <answer>Neptune</answer>
+          <answer>Saturn</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which planet is farthest from the Sun?</questionText>
+        <answerList>
+          <answer>Neptune</answer>
+          <answer>Uranus</answer>
+          <answer>Saturn</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which planet has the Great Red Spot?</questionText>
+        <answerList>
+          <answer>Jupiter</answer>
+          <answer>Mars</answer>
+          <answer>Saturn</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Moons</id>
+    <colourId r="110" g="110" b="125">Moons</colourId>
+    <level>2</level>
+    <mainText>Titan has a thick atmosphere.&lt;br/&gt;Europa hides an ocean under ice.&lt;br/&gt;Our Moon always shows us the same face.</mainText>
+    <questions>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Titan is a moon of which planet?</questionText>
+        <answerList>
+          <answer>Saturn</answer>
+          <answer>Jupiter</answer>
+          <answer>Neptune</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Europa is a moon of which planet?</questionText>
+        <answerList>
+          <answer>Jupiter</answer>
+          <answer>Saturn</answer>
+          <answer>Uranus</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>23</minPower>
+        <maxPower>25</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the largest moon in the Solar System?</questionText>
+        <answerList>
+          <answer>Ganymede</answer>
+          <answer>Titan</answer>
+          <answer>Europa</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Triton is a moon of which planet?</questionText>
+        <answerList>
+          <answer>Neptune</answer>
+          <answer>Uranus</answer>
+          <answer>Saturn</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Why do we always see the same side of the Moon?</questionText>
+        <answerList>
+          <answer>It turns once per orbit</answer>
+          <answer>It does not rotate</answer>
+          <answer>Earth blocks its spin completely</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>The Space Race</id>
+    <colourId r="180" g="50" b="50">Race</colourId>
+    <level>3</level>
+    <mainText>Sputnik 1 launched in 1957.&lt;br/&gt;Yuri Gagarin flew in 1961.&lt;br/&gt;Apollo 11 landed in 1969.</mainText>
+    <questions>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What was the first artificial satellite?</questionText>
+        <answerList>
+          <answer>Sputnik 1</answer>
+          <answer>Explorer 1</answer>
+          <answer>Vostok 1</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>27</minPower>
+        <maxPower>29</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Who was the first human in space?</questionText>
+        <answerList>
+          <answer>Yuri Gagarin</answer>
+          <answer>Alan Shepard</answer>
+          <answer>John Glenn</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>Who was the first person to walk on the Moon?</questionText>
+        <answerList>
+          <answer>Neil Armstrong</answer>
+          <answer>Buzz Aldrin</answer>
+          <answer>Michael Collins</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>In which year did people first land on the Moon?</questionText>
+        <answerList>
+          <answer>1969</answer>
+          <answer>1965</answer>
+          <answer>1972</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>27</minPower>
+        <maxPower>29</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Who was the first woman in space?</questionText>
+        <answerList>
+          <answer>Valentina Tereshkova</answer>
+          <answer>Sally Ride</answer>
+          <answer>Helen Sharman</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Constellations</id>
+    <colourId r="70" g="60" b="140">Stars</colourId>
+    <level>3</level>
+    <mainText>Orion's Belt is easy to spot in winter.&lt;br/&gt;Polaris sits almost above the North Pole.&lt;br/&gt;Sirius is the brightest star in the night sky.</mainText>
+    <questions>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>How many bright stars make up Orion's Belt?</questionText>
+        <answerList>
+          <answer>Three</answer>
+          <answer>Five</answer>
+          <answer>Seven</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the Pole Star called?</questionText>
+        <answerList>
+          <answer>Polaris</answer>
+          <answer>Vega</answer>
+          <answer>Sirius</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>27</minPower>
+        <maxPower>29</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>The Plough is part of which constellation?</questionText>
+        <answerList>
+          <answer>Ursa Major</answer>
+          <answer>Ursa Minor</answer>
+          <answer>Orion</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Sirius is in which constellation?</questionText>
+        <answerList>
+          <answer>Canis Major</answer>
+          <answer>Orion</answer>
+          <answer>Leo</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which constellation is known as the Southern Cross?</questionText>
+        <answerList>
+          <answer>Crux</answer>
+          <answer>Cygnus</answer>
+          <answer>Carina</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Small Worlds</id>
+    <colourId r="130" g="100" b="70">Rocks</colourId>
+    <level>3</level>
+    <mainText>Ceres is in the asteroid belt.&lt;br/&gt;A comet's tail is pushed by sunlight and solar wind.&lt;br/&gt;Pluto was reclassified in 2006.</mainText>
+    <questions>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>The main asteroid belt lies between Mars and which planet?</questionText>
+        <answerList>
+          <answer>Jupiter</answer>
+          <answer>Saturn</answer>
+          <answer>Earth</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which way does a comet's tail point?</questionText>
+        <answerList>
+          <answer>Away from the Sun</answer>
+          <answer>Towards the Sun</answer>
+          <answer>Always behind its path</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the largest object in the asteroid belt?</questionText>
+        <answerList>
+          <answer>Ceres</answer>
+          <answer>Vesta</answer>
+          <answer>Eros</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>How is Pluto classed today?</questionText>
+        <answerList>
+          <answer>Dwarf planet</answer>
+          <answer>Planet</answer>
+          <answer>Comet</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>18</minPower>
+        <maxPower>20</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is a space rock that reaches the ground called?</questionText>
+        <answerList>
+          <answer>Meteorite</answer>
+          <answer>Meteoroid</answer>
+          <answer>Asteroid</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Stars</id>
+    <colourId r="200" g="160" b="40">Stars</colourId>
+    <level>4</level>
+    <mainText>Stars shine by joining light atoms together.&lt;br/&gt;Blue stars are hotter than red ones.&lt;br/&gt;Very massive stars end in huge explosions.</mainText>
+    <questions>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What is the Sun mostly made of?</questionText>
+        <answerList>
+          <answer>Hydrogen</answer>
+          <answer>Oxygen</answer>
+          <answer>Iron</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What process powers the Sun?</questionText>
+        <answerList>
+          <answer>Nuclear fusion</answer>
+          <answer>Nuclear fission</answer>
+          <answer>Burning</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>31</minPower>
+        <maxPower>33</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which colour of star is hottest?</questionText>
+        <answerList>
+          <answer>Blue</answer>
+          <answer>Red</answer>
+          <answer>Yellow</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What will the Sun eventually become?</questionText>
+        <answerList>
+          <answer>White dwarf</answer>
+          <answer>Black hole</answer>
+          <answer>Neutron star</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>1</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the explosion of a massive star called?</questionText>
+        <answerList>
+          <answer>Supernova</answer>
+          <answer>Solar flare</answer>
+          <answer>Nebula</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Galaxies</id>
+    <colourId r="120" g="60" b="150">Galaxy</colourId>
+    <level>4</level>
+    <mainText>Andromeda is about 2.5 million light-years away.&lt;br/&gt;The Milky Way has arms and a central bar.&lt;br/&gt;A giant black hole sits at our galaxy's centre.</mainText>
+    <questions>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the nearest large galaxy to ours?</questionText>
+        <answerList>
+          <answer>Andromeda</answer>
+          <answer>Triangulum</answer>
+          <answer>Whirlpool</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What shape is the Milky Way?</questionText>
+        <answerList>
+          <answer>Barred spiral</answer>
+          <answer>Elliptical</answer>
+          <answer>Ring</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the black hole at our galaxy's centre called?</questionText>
+        <answerList>
+          <answer>Sagittarius A*</answer>
+          <answer>Cygnus X-1</answer>
+          <answer>M87*</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What does a light-year measure?</questionText>
+        <answerList>
+          <answer>Distance</answer>
+          <answer>Time</answer>
+          <answer>Brightness</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What are the Magellanic Clouds?</questionText>
+        <answerList>
+          <answer>Small galaxies</answer>
+          <answer>Gas giants</answer>
+          <answer>Comet swarms</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Telescopes</id>
+    <colourId r="40" g="130" b="140">Scopes</colourId>
+    <level>4</level>
+    <mainText>Hubble orbits the Earth.&lt;br/&gt;The James Webb telescope sits far beyond the Moon.&lt;br/&gt;Galileo turned a telescope to the sky in 1609.</mainText>
+    <questions>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>In which year was the Hubble telescope launched?</questionText>
+        <answerList>
+          <answer>1990</answer>
+          <answer>1981</answer>
+          <answer>2001</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>31</minPower>
+        <maxPower>33</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What light does the James Webb telescope mainly observe?</questionText>
+        <answerList>
+          <answer>Infrared</answer>
+          <answer>Ultraviolet</answer>
+          <answer>X-ray</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>20</minPower>
+        <maxPower>22</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>Who discovered Jupiter's four largest moons?</questionText>
+        <answerList>
+          <answer>Galileo</answer>
+          <answer>Newton</answer>
+          <answer>Copernicus</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>22</minPower>
+        <maxPower>24</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What gathers the light in a reflecting telescope?</questionText>
+        <answerList>
+          <answer>Mirror</answer>
+          <answer>Lens</answer>
+          <answer>Prism</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>31</minPower>
+        <maxPower>33</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>The James Webb telescope orbits near which point?</questionText>
+        <answerList>
+          <answer>Sun-Earth L2</answer>
+          <answer>Sun-Earth L1</answer>
+          <answer>Earth-Moon L4</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Space Physics</id>
+    <colourId r="60" g="130" b="80">Physics</colourId>
+    <level>5</level>
+    <mainText>Gravity holds orbits together.&lt;br/&gt;Kepler described the shape of orbits.&lt;br/&gt;Nothing escapes from inside a black hole's boundary.</mainText>
+    <questions>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which force keeps planets orbiting the Sun?</questionText>
+        <answerList>
+          <answer>Gravity</answer>
+          <answer>Magnetism</answer>
+          <answer>Friction</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>28</minPower>
+        <maxPower>30</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>Roughly what is Earth's escape velocity?</questionText>
+        <answerList>
+          <answer>11.2 km/s</answer>
+          <answer>7.8 km/s</answer>
+          <answer>3.0 km/s</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>30</minPower>
+        <maxPower>32</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>1</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>About how long does sunlight take to reach Earth?</questionText>
+        <answerList>
+          <answer>8 minutes</answer>
+          <answer>8 seconds</answer>
+          <answer>8 hours</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What shape are planetary orbits, according to Kepler?</questionText>
+        <answerList>
+          <answer>Ellipse</answer>
+          <answer>Perfect circle</answer>
+          <answer>Parabola</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>28</minPower>
+        <maxPower>30</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>1</stunTime>
+        <questionText>What is the boundary of a black hole called?</questionText>
+        <answerList>
+          <answer>Event horizon</answer>
+          <answer>Photosphere</answer>
+          <answer>Corona</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>Great Missions</id>
+    <colourId r="150" g="70" b="110">Probes</colourId>
+    <level>5</level>
+    <mainText>Voyager 1 launched in 1977.&lt;br/&gt;New Horizons reached Pluto in 2015.&lt;br/&gt;Rosetta visited a comet.</mainText>
+    <questions>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>Which spacecraft is farthest from Earth?</questionText>
+        <answerList>
+          <answer>Voyager 1</answer>
+          <answer>Voyager 2</answer>
+          <answer>Pioneer 10</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which NASA rover landed on Mars in 2021?</questionText>
+        <answerList>
+          <answer>Perseverance</answer>
+          <answer>Curiosity</answer>
+          <answer>Opportunity</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>35</minPower>
+        <maxPower>37</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which probe first flew past Pluto?</questionText>
+        <answerList>
+          <answer>New Horizons</answer>
+          <answer>Juno</answer>
+          <answer>Galileo</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>24</minPower>
+        <maxPower>26</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>What was the name of Rosetta's comet lander?</questionText>
+        <answerList>
+          <answer>Philae</answer>
+          <answer>Huygens</answer>
+          <answer>Beagle 2</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>26</minPower>
+        <maxPower>28</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which spacecraft orbited Saturn from 2004 to 2017?</questionText>
+        <answerList>
+          <answer>Cassini</answer>
+          <answer>Juno</answer>
+          <answer>Messenger</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+  <category>
+    <id>The Cosmos</id>
+    <colourId r="30" g="30" b="45">Cosmos</colourId>
+    <level>6</level>
+    <mainText>The universe began in the Big Bang.&lt;br/&gt;Distant galaxies are moving away from us.&lt;br/&gt;Neutron stars are extraordinarily dense.</mainText>
+    <questions>
+      <question>
+        <minPower>28</minPower>
+        <maxPower>30</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>About how old is the universe?</questionText>
+        <answerList>
+          <answer>13.8 billion years</answer>
+          <answer>4.6 billion years</answer>
+          <answer>100 billion years</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>30</minPower>
+        <maxPower>32</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>What is the leftover glow of the Big Bang called?</questionText>
+        <answerList>
+          <answer>Cosmic microwave background</answer>
+          <answer>Aurora</answer>
+          <answer>Zodiacal light</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>30</minPower>
+        <maxPower>32</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>2</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Whose observations showed that distant galaxies are receding?</questionText>
+        <answerList>
+          <answer>Edwin Hubble</answer>
+          <answer>Albert Einstein</answer>
+          <answer>Carl Sagan</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>28</minPower>
+        <maxPower>30</maxPower>
+        <plusAttack>0</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>2</stunTime>
+        <questionText>Roughly what is the Chandrasekhar limit, in solar masses?</questionText>
+        <answerList>
+          <answer>1.4</answer>
+          <answer>3.8</answer>
+          <answer>10</answer>
+        </answerList>
+      </question>
+      <question>
+        <minPower>30</minPower>
+        <maxPower>32</maxPower>
+        <plusAttack>2</plusAttack>
+        <plusHealth>0</plusHealth>
+        <stunTime>0</stunTime>
+        <questionText>Which of these is densest?</questionText>
+        <answerList>
+          <answer>Neutron star</answer>
+          <answer>White dwarf</answer>
+          <answer>Red giant</answer>
+        </answerList>
+      </question>
+    </questions>
+  </category>
+</root>

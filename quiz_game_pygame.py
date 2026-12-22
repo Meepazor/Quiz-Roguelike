@@ -126,6 +126,7 @@ class Game:
         self.sets, self.bad = find_sets()
         self.max_scroll, self.floats, self.shake = 0, [], 0
         self.hits, self.view, self.scroll = [], self.title, 0
+        self.page = 0
 
     def play(self, name):
         if not self.muted and name in self.sounds:
@@ -166,9 +167,11 @@ class Game:
     # --- screens ---
     def title(self):
         global LOG
-        top, spacing = 130, 94
-        for i, (name, (cats, _, _)) in enumerate(self.sets.items()):
-            y = top + 4 + i * spacing - self.scroll
+        per_page = 5
+        pages = max(1, (len(self.sets) + per_page - 1) // per_page)
+        shown = list(self.sets.items())[self.page * per_page:(self.page + 1) * per_page]
+        for i, (name, (cats, _, _)) in enumerate(shown):
+            y = 134 + i * 94
             LOG = log_path(name)
             answered, wins, losses = read_log()
             texts = [q["text"] for c in cats for q in c["questions"]]
@@ -187,14 +190,18 @@ class Game:
                                  (140, y + 58, 440 * known // len(texts), 8), border_radius=4)
             self.text("100% COMPLETE" if done else f"Answered {known}/{len(texts)}", y + 52, 16,
                       (20, 130, 40) if done else BLACK, x=700, width=180)
-            if card.bottom > top:
-                self.hits.append((card.clip((0, top, 900, 650 - top)), lambda n=name: self.choose(n)))
-        self.max_scroll = max(0, len(self.sets) * spacing - (620 - top))
-        pygame.draw.rect(self.screen, BG, (0, 0, 900, top))  # header covers scrolled cards
+            self.hits.append((card, lambda n=name: self.choose(n)))
         self.text("Quiz Roguelike", 24, 40)
         self.text("Choose a question set to start a new run", 80, 20)
         if self.bad:
             self.text("Could not load: " + ", ".join(self.bad), 108, 16, (190, 30, 30))
+        if pages > 1:
+            self.button((30, 325, 50, 70), "<", lambda: self.turn(-1), size=28, on=self.page > 0)
+            self.button((820, 325, 50, 70), ">", lambda: self.turn(1), size=28, on=self.page < pages - 1)
+            self.text(f"Page {self.page + 1} of {pages}", 612, 16)
+
+    def turn(self, step):
+        self.page += step
 
     def choose(self, name):
         global LOG
@@ -280,7 +287,8 @@ class Game:
             self.start_fight()
 
     def shop(self):
-        self.need = min(9, sum(len(c["questions"]) for c in self.visited))
+        # up to 3x the size of the set's first category
+        self.need = min(3 * len(self.cats[0]["questions"]), sum(len(c["questions"]) for c in self.visited))
         # scrolling list first, header drawn over it
         top, y = 215, 225 - self.scroll
         for c in self.visited:
@@ -530,8 +538,12 @@ class Game:
                         self.play("click")
                     action()
                     break
-        elif e.type == pygame.MOUSEWHEEL and self.view in (self.title, self.shop, self.won, self.lost):
+        elif e.type == pygame.MOUSEWHEEL and self.view in (self.shop, self.won, self.lost):
             self.scroll = max(0, min(self.max_scroll, self.scroll - e.y * 40))
+        elif e.type == pygame.KEYDOWN and self.view == self.title and e.key in (pygame.K_LEFT, pygame.K_RIGHT):
+            step = 1 if e.key == pygame.K_RIGHT else -1
+            if 0 <= self.page + step <= (len(self.sets) - 1) // 5:
+                self.turn(step)
         elif e.type == pygame.KEYDOWN and e.key == pygame.K_m:
             self.muted = not self.muted
             pygame.mixer.get_init() and pygame.mixer.stop()

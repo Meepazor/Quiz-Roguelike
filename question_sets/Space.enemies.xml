@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<enemies>
+  <enemy name="Space Junk" category="The Night Sky" level="1" health="135" minAttack="5" maxAttack="8" speed="2.4" />
+  <enemy name="Stray Meteor" category="The Night Sky" level="1" health="114" minAttack="5" maxAttack="8" speed="2.1" />
+  <enemy name="Night Gazer" category="The Night Sky" level="1" health="154" minAttack="5" maxAttack="8" speed="2.7" />
+  <enemy name="Scorched Probe" category="Inner Planets" level="2" health="195" minAttack="6" maxAttack="8" speed="2.8" />
+  <enemy name="Acid Cloud" category="Inner Planets" level="2" health="165" minAttack="6" maxAttack="8" speed="2.5" />
+  <enemy name="Dust Devil" category="Inner Planets" level="2" health="225" minAttack="6" maxAttack="8" speed="3.1" />
+  <enemy name="Storm Titan" category="Giant Planets" level="2" health="195" minAttack="6" maxAttack="8" speed="2.8" />
+  <enemy name="Ring Warden" category="Giant Planets" level="2" health="165" minAttack="6" maxAttack="8" speed="2.5" />
+  <enemy name="Gas Behemoth" category="Giant Planets" level="2" health="225" minAttack="6" maxAttack="8" speed="3.1" />
+  <enemy name="Ice Lurker" category="Moons" level="2" health="195" minAttack="6" maxAttack="8" speed="2.8" />
+  <enemy name="Tidal Beast" category="Moons" level="2" health="165" minAttack="6" maxAttack="8" speed="2.5" />
+  <enemy name="Crater Crab" category="Moons" level="2" health="225" minAttack="6" maxAttack="8" speed="3.1" />
+  <enemy name="Rogue Rocket" category="The Space Race" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" />
+  <enemy name="Red Countdown" category="The Space Race" level="3" health="216" minAttack="7" maxAttack="9" speed="2.7" />
+  <enemy name="Runaway Capsule" category="The Space Race" level="3" health="292" minAttack="7" maxAttack="9" speed="3.4" />
+  <enemy name="Great Bear" category="Constellations" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" />
+  <enemy name="Hunter of Orion" category="Constellations" level="3" health="216" minAttack="7" maxAttack="9" speed="2.7" />
+  <enemy name="Southern Serpent" category="Constellations" level="3" health="292" minAttack="7" maxAttack="9" speed="3.4" />
+  <enemy name="Comet Wraith" category="Small Worlds" level="3" health="255" minAttack="7" maxAttack="9" speed="3.0" />
+  <enemy name="Asteroid Golem" category="Small Worlds" level="3" health="216" minAttack="7" maxAttack="9" speed="2.7" />
+  <enemy name="Exiled Planet" category="Small Worlds" level="3" health="292" minAttack="7" maxAttack="9" speed="3.4" />
+  <enemy name="Solar Flare" category="Stars" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" />
+  <enemy name="Red Supergiant" category="Stars" level="4" health="306" minAttack="8" maxAttack="10" speed="3.2" />
+  <enemy name="Supernova Spirit" category="Stars" level="4" health="414" minAttack="8" maxAttack="10" speed="3.9" />
+  <enemy name="Spiral Horror" category="Galaxies" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" />
+  <enemy name="Void Devourer" category="Galaxies" level="4" health="306" minAttack="8" maxAttack="10" speed="3.2" />
+  <enemy name="Dark Matter Stalker" category="Galaxies" level="4" health="414" minAttack="8" maxAttack="10" speed="3.9" />
+  <enemy name="Cracked Lens" category="Telescopes" level="4" health="360" minAttack="8" maxAttack="10" speed="3.6" />
+  <enemy name="Cosmic Dust" category="Telescopes" level="4" health="306" minAttack="8" maxAttack="10" speed="3.2" />
+  <enemy name="Blind Spot" category="Telescopes" level="4" health="414" minAttack="8" maxAttack="10" speed="3.9" />
+  <enemy name="Gravity Well" category="Space Physics" level="5" health="459" minAttack="8" maxAttack="11" speed="3.8" />
+  <enemy name="Time Dilator" category="Space Physics" level="5" health="390" minAttack="8" maxAttack="11" speed="3.5" />
+  <enemy name="Singularity" category="Space Physics" level="5" health="528" minAttack="8" maxAttack="11" speed="4.2" />
+  <enemy name="Lost Probe" category="Great Missions" level="5" health="459" minAttack="8" maxAttack="11" speed="3.8" />
+  <enemy name="Signal Jammer" category="Great Missions" level="5" health="390" minAttack="8" maxAttack="11" speed="3.5" />
+  <enemy name="Martian Sentinel" category="Great Missions" level="5" health="528" minAttack="8" maxAttack="11" speed="4.2" />
+  <enemy name="The Big Crunch" category="The Cosmos" level="6" health="648" minAttack="9" maxAttack="11" speed="4.2" />
+  <enemy name="Heat Death" category="The Cosmos" level="6" health="551" minAttack="9" maxAttack="11" speed="3.9" />
+  <enemy name="The Infinite" category="The Cosmos" level="6" health="745" minAttack="9" maxAttack="11" speed="4.6" />
+</enemies>

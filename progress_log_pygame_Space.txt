@@ -1,0 +1,10 @@
+RUN STARTED	2026-12-22 11:56
+CORRECT	The Night Sky	What is the common 'shooting star' really called?
+CORRECT	The Night Sky	Which planet is called the Red Planet?
+CORRECT	The Night Sky	Which galaxy do we live in?
+CORRECT	The Night Sky	What is Earth's natural satellite called?
+CORRECT	The Night Sky	Which planet is called the Red Planet?
+CORRECT	The Night Sky	Which star is closest to Earth?
+CORRECT	The Night Sky	What is the common 'shooting star' really called?
+CORRECT	The Night Sky	Which planet is called the Red Planet?
+FIGHT WON	The Night Sky	Night Gazer

@@ -1,6 +1,9 @@
 """Quiz Roguelike, pygame version. Run: python quiz_game_pygame.py"""
 import math
 import random
+import subprocess
+import sys
+import time
 import xml.etree.ElementTree as ET
 from array import array
 from datetime import datetime
@@ -31,8 +34,8 @@ def log_path(name):
 
 COMBINED = LOGS / "combined_log.txt"  # one line per winning run, across all sets
 
-def combined_row(name, date, hard, wildcards, bosses, no_hints):
-    return f"{name}\t{date}\tHard: {'on' if hard else 'off'}\tWildcards: {wildcards}\tBosses: {'on' if bosses else 'off'}\tNo Hints: {'on' if no_hints else 'off'}"
+def combined_row(name, date, hard, wildcards, bosses, no_hints, speedrun=False, run_time=None):
+    return f"{name}\t{date}\tHard: {'on' if hard else 'off'}\tWildcards: {wildcards}\tBosses: {'on' if bosses else 'off'}\tNo Hints: {'on' if no_hints else 'off'}\tSpeedrun: {'on' if speedrun else 'off'}" + (f"\tTime: {run_time}" if run_time else "")
 
 def move_old_logs():  # progress files used to sit next to the game
     LOGS.mkdir(exist_ok=True)
@@ -111,6 +114,26 @@ def load_relics(filename):  # id -> (name, description)
     return {r.findtext("id"): (r.findtext("name"), r.findtext("description"))
             for r in ET.parse(HERE / filename).getroot().findall("relic")}
 
+def format_time(seconds):
+    minutes, tenths = divmod(round(seconds * 10), 600)
+    return f"{minutes}:{tenths / 10:04.1f}"
+
+def copy_to_clipboard(text):  # uses the system's own tool; False if there isn't one
+    if sys.platform == "win32":
+        commands, data = [["clip"]], text.encode("utf-16")
+    else:
+        commands = ([["pbcopy"]] if sys.platform == "darwin" else
+                    [["wl-copy"], ["xclip", "-selection", "clipboard"], ["xsel", "--clipboard", "--input"]])
+        data = text.encode("utf-8")
+    for command in commands:
+        try:
+            subprocess.run(command, input=data, check=True, timeout=3,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            return True
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return False
+
 def log(line):
     with LOG.open("a", encoding="utf-8") as f:
         f.write(line + "\n")
@@ -165,6 +188,7 @@ class Game:
         self.wild_on, self.wild = set(), []  # sets switched on as wildcards
         self.bosses_on, self.boss = False, None
         self.nohints_on = False
+        self.speed_on, self.speedrun = False, False
 
     def play(self, name):
         if not self.muted and name in self.sounds:
@@ -240,7 +264,7 @@ class Game:
                     self.text("Win a run for 100%", y + 52, 16, x=700, width=180)
             self.hits.append((card, lambda n=name: self.pick(n)))
             if name != RANDOM and known < len(texts):  # added after the card so it gets the click
-                self.button((610, y + 44, 180, 30), f"{len(texts) - known} questions missing",
+                self.button((610, y + 44, 180, 30), f"{len(texts) - known} missing - view",
                             lambda n=name: self.show_missing(n), size=16)
         self.text("Quiz Roguelike", 24, 40)
         self.text("Choose a question set to start a new run", 80, 20)
@@ -271,11 +295,16 @@ class Game:
         return (self.won_set(name) or self.bosses_unlocked()
                 or any(n != name and self.completed(n) for n in self.sets))
 
+    def speedrun_available(self, name):  # beaten on Hard and 100% complete
+        return (name in self.sets and self.completed(name)
+                and any(l.startswith("RUN WON") and "HARD" in l.split("\t") for l in self.log_lines(name)))
+
     def pick(self, name):
         self.pending = name
         self.can_hard = self.won_set(name)
         self.can_boss = self.bosses_unlocked()
         self.can_nohints = self.nohints_available(name)
+        self.can_speed = self.speedrun_available(name)
         self.can_wild = [n for n in self.sets if n != name and self.completed(n)]
         if self.can_hard or self.can_boss or self.can_nohints or self.can_wild:
             self.go(self.settings)
@@ -304,6 +333,9 @@ class Game:
         if self.can_nohints:
             self.switch(260, y, "No Hints", self.nohints_on, self.toggle_nohints, (40, 110, 180))
             y += 46
+        if self.can_speed:
+            self.switch(260, y, "Speedrun", self.speed_on, self.toggle_speedrun, (220, 120, 20))
+            y += 46
         if self.can_wild:
             self.text("Wildcard sets", y + 10, 20)
             for i, other in enumerate(self.can_wild):
@@ -315,6 +347,9 @@ class Game:
 
     def toggle_nohints(self):
         self.nohints_on = not self.nohints_on
+
+    def toggle_speedrun(self):
+        self.speed_on = not self.speed_on
 
     def unlocked_help(self, names):
         """(title, explanation) for each extra that is available on any set."""
@@ -338,6 +373,9 @@ class Game:
                                                "with a special power."),
             (hard or wild or self.bosses_unlocked(), "No Hints",
              "Hides the information text in the shop and skips it before fights, except before a boss.")]
+        entries.append((any(map(self.speedrun_available, names)), "Speedrun",
+                        "No shops or hint screens. Win a fight to get a random relic. Your newest "
+                        "questions are picked for you."))
         return [(title, text) for on, title, text in entries if on]
 
     def help_button(self, names):
@@ -380,7 +418,8 @@ class Game:
                 elif part[0] == "RUN WON":
                     # no sign of a wildcard does not prove they were off
                     rows.append((part[1], combined_row(name, part[1], "HARD" in part,
-                                 "on (sets not recorded)" if wild else "unknown", boss, "NOHINTS" in part)))
+                                 "on (sets not recorded)" if wild else "unknown", boss, "NOHINTS" in part, "SPEEDRUN" in part,
+                                                  next((x[5:] for x in part if x.startswith("TIME ")), None))))
         LOGS.mkdir(exist_ok=True)
         COMBINED.write_text("".join(row + "\n" for _, row in sorted(rows)), encoding="utf-8")
 
@@ -451,7 +490,9 @@ class Game:
         self.hard = name in self.hard_on
         self.bosses = self.bosses_on and self.bosses_unlocked()
         self.no_hints = self.nohints_on and self.nohints_available(name)
+        self.speedrun = self.speed_on and self.speedrun_available(name)
         self.cats = for_difficulty(cats, self.hard)
+        self.wild_used = self.wild_on - {name}
         self.wild = []  # one list of questions per wildcard set, never the set being played
         for other in sorted(self.wild_on - {name}):
             black = [dict(c, colour=WILD_COLOUR) for c in self.sets[other][0]]
@@ -462,6 +503,9 @@ class Game:
 
     def new_run(self):
         self.visited, self.selected = [], []
+        self.notice = ""  # speedrun: what the last fight earned
+        self.started, self.run_time = time.monotonic(), None  # run_time: speedrun only
+        self.share_label = "Share"
         self.relics = set()
         self.revived = False
         self.points = self.atk = self.hp_up = self.rand_up = self.init_up = 0
@@ -471,6 +515,8 @@ class Game:
     def map(self):
         level = min(c["level"] for c in self.cats if c not in self.visited)
         self.text(f"Map: choose a level {level} category", 20, 28)
+        if self.notice:
+            self.text(self.notice, 588, 16, (120, 70, 150), width=740)
         levels = sorted({c["level"] for c in self.cats})
         for i, lv in enumerate(levels):
             x = 100 + i * 140
@@ -499,7 +545,10 @@ class Game:
         last = all(c in self.visited for c in self.cats if c["level"] == cat["level"])
         bosses = [e for e in self.enemies if e["category"] == "Boss" and e["level"] == cat["level"]]
         self.boss = random.choice(bosses) if self.bosses and last and bosses else None
-        if not self.no_hints or self.boss:  # the boss warning is still worth showing
+        if self.speedrun:
+            self.pick_newest()
+            self.start_fight()
+        elif not self.no_hints or self.boss:  # the boss warning is still worth showing
             self.go(self.info)
         elif len(self.visited) == 1:
             self.first_fight()
@@ -544,9 +593,14 @@ class Game:
         elif len(self.selected) < self.need:
             self.selected.append(q)
 
+    def question_limit(self):
+        # up to 3x (hard: 4x) the normal question count of the first category played
+        base = sum(not q["hard"] for q in self.visited[0]["questions"])
+        return min((4 if self.hard else 3) * base, sum(len(c["questions"]) for c in self.visited))
+
     def pick_newest(self):
         """Select the last questions in unlock order, replacing the current choice."""
-        self.selected = [q for c in self.visited for q in c["questions"]][-self.need:]
+        self.selected = [q for c in self.visited for q in c["questions"]][-self.question_limit():]
 
     def try_fight(self):
         if self.points and not self.confirm:
@@ -555,9 +609,7 @@ class Game:
             self.start_fight()
 
     def shop(self):
-        # up to 3x (hard: 4x) the normal question count of the first category played
-        base = sum(not q["hard"] for q in self.visited[0]["questions"])
-        self.need = min((4 if self.hard else 3) * base, sum(len(c["questions"]) for c in self.visited))
+        self.need = self.question_limit()
         # scrolling list first, header drawn over it
         top, y = 215, 225 - self.scroll
         for c in self.visited:
@@ -766,7 +818,7 @@ class Game:
                 self.hp = 25
                 self.feed, self.feed_colour = "Phoenix Feather saved you!", (20, 130, 40)
             if self.hp <= 0:
-                log(f"RUN LOST\t{datetime.now():%Y-%m-%d %H:%M}\t{self.cat['id']}")
+                log(f"RUN LOST\t{datetime.now():%Y-%m-%d %H:%M}\t{self.cat['id']}" + self.stop_timer())
                 self.play("lose")
                 self.go(self.lost)
 
@@ -807,14 +859,56 @@ class Game:
             if not COMBINED.exists():
                 self.sync()  # keep earlier wins, before this one is logged
             date = f"{datetime.now():%Y-%m-%d %H:%M}"
-            log(f"RUN WON\t{date}" + ("\tHARD" if self.hard else "") + ("\tNOHINTS" if self.no_hints else ""))
+            log(f"RUN WON\t{date}" + ("\tHARD" if self.hard else "") + ("\tNOHINTS" if self.no_hints else "")
+                + ("\tSPEEDRUN" if self.speedrun else "") + self.stop_timer())
             wildcards = ", ".join(sorted(self.wild_on - {self.set_name})) or "none"
             with COMBINED.open("a", encoding="utf-8") as f:
-                f.write(combined_row(self.set_name, date, self.hard, wildcards, self.bosses, self.no_hints) + "\n")
+                f.write(combined_row(self.set_name, date, self.hard, wildcards, self.bosses, self.no_hints, self.speedrun,
+                                     self.run_time) + "\n")
         else:
             self.points += 1
         self.play("win")
-        self.go(self.won)
+        if self.speedrun and len(self.visited) < len(self.cats):
+            self.speedrun_reward()
+            self.go(self.map)
+        else:
+            self.go(self.won)
+
+    def speedrun_reward(self):
+        self.notice = f"You defeated {self.enemy['name']}!"
+        left = [r for r in self.relic_info if r not in self.relics]
+        if left:
+            relic = random.choice(left)
+            self.relics.add(relic)
+            self.notice += " New relic - {}: {}".format(*self.relic_info[relic])
+
+    def stop_timer(self):  # returns the extra log field
+        if not self.speedrun:
+            return ""
+        self.run_time = format_time(time.monotonic() - self.started)
+        return f"\tTIME {self.run_time}"
+
+    def breakdown(self):
+        won = self.view != self.lost
+        settings = [label for on, label in ((self.hard, "Hard"), (self.bosses, "Bosses"),
+                    (self.no_hints, "No Hints"), (self.speedrun, "Speedrun")) if on]
+        wildcards = sorted(self.wild_used)
+        if wildcards:
+            settings.append("Wildcards: " + ", ".join(wildcards))
+        lines = [f"Quiz Roguelike - {self.set_name}",
+                 f"{'VICTORY' if won else 'DEFEAT'} - {datetime.now():%Y-%m-%d}",
+                 "Settings: " + (", ".join(settings) or "Normal")]
+        if self.run_time:
+            lines.append(f"Time: {self.run_time}")
+        return "\n".join(lines)
+
+    def share(self):
+        text = self.breakdown()
+        if copy_to_clipboard(text):
+            self.share_label = "Copied!"
+        else:  # no clipboard tool: leave it somewhere it can be copied from
+            (LOGS / "last_share.txt").write_text(text, encoding="utf-8")
+            self.share_label = "Saved to logs"
 
     def review(self, heading, label, action):
         y = 180 - self.scroll
@@ -826,7 +920,12 @@ class Game:
         self.max_scroll = max(0, y + self.scroll - 630)
         pygame.draw.rect(self.screen, BG, (0, 0, 900, 170))
         self.text(heading, 30, 28)
-        self.button((350, 105, 200, 45), label, action)
+        final = self.view == self.lost or len(self.visited) == len(self.cats)
+        if final and self.run_time:
+            self.text(f"Time: {self.run_time}", 70)
+        self.button((240 if final else 350, 105, 200, 45), label, action)
+        if final:
+            self.button((460, 105, 200, 45), self.share_label, self.share, (40, 110, 180))
 
     def won(self):
         final = len(self.visited) == len(self.cats)

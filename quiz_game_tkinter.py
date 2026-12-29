@@ -14,6 +14,7 @@ from tkinter import font as tkfont
 
 HERE = Path(__file__).parent
 LOGS = HERE / "logs"  # progress files, kept out of git
+SAVES = HERE / "saves"  # one unfinished run per user, also kept out of git
 USER = ""  # set on the first screen, part of every log's name
 LOG = None  # progress file of the current set and user
 MAX_USERNAME = 20
@@ -43,6 +44,9 @@ WILD_CHANCE, WILD_BONUS, WILD_COLOUR = 0.05, 10, "#000000"
 def log_path(name):  # "World War II" played by john: progress_world_war_ii_john.txt
     return LOGS / f"progress_{name.lower().replace(' ', '_')}_{USER.lower()}.txt"
 
+def save_path():
+    return SAVES / f"save_{USER.lower()}.xml"
+
 def combined_path():  # one line per winning run, across all of this user's sets
     return LOGS / f"combined_log_{USER.lower()}.txt"
 
@@ -57,6 +61,8 @@ def find_sets():
         try:
             cats = load_categories(f)
             assert cats and all(any(not q["hard"] for q in c["questions"]) for c in cats)
+            for c in cats:
+                c["set"] = f.stem
             ef = f.with_name(f.stem + ".enemies.xml")
             rf = f.with_name(f.stem + ".relics.xml")
             if not rf.exists():
@@ -227,6 +233,8 @@ class Game:
         self.opened = set()  # categories whose long hint is showing in the shop
         self.hits, self.view, self.scroll = [], self.login, 0
         self.username = ""  # as typed so far
+        self.save_problem = ""  # why a saved run could not be opened
+        self.skips = []  # map spots the debug user can right click
         self.page, self.pages = 0, 1
         self.hard_on, self.hard = set(), False  # set names switched to hard
         self.wild_on, self.wild = set(), []  # sets switched on as wildcards
@@ -364,6 +372,8 @@ class Game:
         if self.username:
             USER = self.username
             self.go(self.title)
+            if save_path().exists():
+                self.load_run()
 
     def type_username(self, e):
         if e.keysym in ("Return", "KP_Enter"):
@@ -413,8 +423,13 @@ class Game:
                             lambda n=name: self.show_missing(n), size=16)
         self.text("Quiz Roguelike", 24, 40)
         self.text(f"Playing as {USER}. Choose a question set to start a new run", 80, 20)
+        problems = [self.save_problem] if self.save_problem else []
         if self.bad:
-            self.text("Could not load: " + ", ".join(self.bad), 108, 16, (190, 30, 30))
+            problems.append("Could not load: " + ", ".join(self.bad))
+        if problems:
+            self.text("  |  ".join(problems), 108, 16, (190, 30, 30))
+        if save_path().exists():
+            self.button((20, 58, 130, 32), "Continue run", self.load_run, (40, 150, 70), 16)
         if pages > 1:
             self.button((30, 325, 50, 70), "<", lambda: self.turn(-1), size=28, on=self.page > 0)
             self.button((820, 325, 50, 70), ">", lambda: self.turn(1), size=28, on=self.page < pages - 1)
@@ -614,50 +629,148 @@ class Game:
         self.bosses_on = not self.bosses_on
 
     def random_set(self):
-        cats, enemies = [], []
+        cats = []
         for level in sorted({c["level"] for s in self.sets.values() for c in s[0]}):
-            pool = [(c, s[1]) for s in self.sets.values() for c in s[0] if c["level"] == level]
+            pool = [c for s in self.sets.values() for c in s[0] if c["level"] == level]
             usual = max(sum(c["level"] == level for c in s[0]) for s in self.sets.values())
-            for c, foes in random.sample(pool, min(usual + 1, len(pool))):
-                cats.append(c)
-                enemies += [e for e in foes if e["category"] == c["id"]]
+            cats += random.sample(pool, min(usual + 1, len(pool)))
+        return cats, *self.random_extras(cats)
+
+    def random_extras(self, cats):  # enemies and relics for a mix of categories
+        enemies = [e for c in cats for e in self.sets[c["set"]][1] if e["category"] == c["id"]]
+        for level in sorted({c["level"] for c in cats}):
             bosses = [[e for e in s[1] if e["category"] == "Boss" and e["level"] == level]
                       for s in self.sets.values()]
             enemies += next((b for b in bosses if b), [])  # from the first set with one at this level
         relics = [s[2] for n, s in sorted(self.sets.items(), key=lambda i: i[0] != "General Knowledge") if s[2]]
-        return cats, enemies, relics[0] if relics else {}
+        return enemies, relics[0] if relics else {}
 
     def choose(self, name):
+        self.set_up(name, self.random_set() if name == RANDOM else self.sets[name], name in self.hard_on,
+                    self.bosses_on and self.bosses_unlocked(), self.nohints_on and self.nohints_available(name),
+                    self.speed_on and self.speedrun_available(name), self.wild_on - {name})
+        self.run_saved = False  # whether the save file belongs to this run
+        log(f"RUN STARTED\t{datetime.now():%Y-%m-%d %H:%M}")
+        self.go(self.map)
+
+    def set_up(self, name, content, hard, bosses, no_hints, speedrun, wild):
+        """Everything a run needs, with nothing visited or bought yet."""
         global LOG
         LOG = log_path(name)
         self.set_name = name
-        cats, self.enemies, self.relic_info = (
-            self.random_set() if name == RANDOM else self.sets[name])
-        self.hard = name in self.hard_on
-        self.bosses = self.bosses_on and self.bosses_unlocked()
-        self.no_hints = self.nohints_on and self.nohints_available(name)
-        self.speedrun = self.speed_on and self.speedrun_available(name)
-        self.cats = for_difficulty(cats, self.hard)
-        self.wild_used = self.wild_on - {name}
+        cats, self.enemies, self.relic_info = content
+        self.hard, self.bosses, self.no_hints, self.speedrun = hard, bosses, no_hints, speedrun
+        self.cats = for_difficulty(cats, hard)
+        self.wild_used = wild
         self.wild = []  # one list of questions per wildcard set, never the set being played
-        for other in sorted(self.wild_on - {name}):
+        for other in sorted(wild):
             black = [dict(c, colour=WILD_COLOUR) for c in self.sets[other][0]]
-            self.wild.append([dict(q, wild=True) for c in for_difficulty(black, self.hard)
-                              for q in c["questions"]])
+            self.wild.append([dict(q, wild=True) for c in for_difficulty(black, hard) for q in c["questions"]])
         self.history = history()
-        self.new_run()
-
-    def new_run(self):
         self.visited, self.selected = [], []
         self.notice = ""  # speedrun: what the last fight earned
         self.started, self.run_time = time.monotonic(), None  # run_time: speedrun only
         self.share_label = "Share"
         self.opened = set()
         self.relics = set()
-        self.revived = False
+        self.revived = self.skipped = False
+        self.boss = self.offer = None
         self.points = self.atk = self.hp_up = self.rand_up = self.init_up = 0
-        log(f"RUN STARTED\t{datetime.now():%Y-%m-%d %H:%M}")
-        self.go(self.map)
+
+    # --- saved runs (only made in the shop) ---
+    COUNTS = ("points", "atk", "hp_up", "rand_up", "init_up")
+    SWITCHES = ("hard", "bosses", "no_hints", "revived", "skipped")
+
+    def snapshot(self):
+        """The run as XML. Categories and questions are saved by name and looked up again on loading."""
+        root = ET.Element("save", set=self.set_name)
+        for key in self.COUNTS:
+            root.set(key, str(getattr(self, key)))
+        for key in self.SWITCHES:
+            root.set(key, "yes" if getattr(self, key) else "no")
+        if self.boss:
+            root.set("boss", self.boss["name"])
+        if self.offer:
+            root.set("offer", self.offer)
+        for name in sorted(self.wild_used):
+            ET.SubElement(root, "wildcard", set=name)
+        for relic in sorted(self.relics):
+            ET.SubElement(root, "relic", id=relic)
+        if self.set_name == RANDOM:  # the mix is different every run
+            for c in self.cats:
+                ET.SubElement(root, "category", set=c["set"], id=c["id"])
+        for c in self.visited:  # in the order they were played
+            ET.SubElement(root, "visited", set=c["set"], id=c["id"])
+        for q in self.selected:
+            ET.SubElement(root, "selected", set=q["cat"]["set"], category=q["cat"]["id"]).text = q["text"]
+        ET.indent(root)
+        return ET.tostring(root, encoding="unicode")
+
+    def save_run(self):
+        data = self.snapshot()
+        try:
+            SAVES.mkdir(exist_ok=True)
+            new = save_path().with_suffix(".tmp")  # swapped in when complete, so a crash can't spoil the old save
+            new.write_text(data, encoding="utf-8")
+            new.replace(save_path())
+        except OSError as error:
+            print(f"Could not save: {error!r}")
+            self.saved_state = "failed"
+        else:
+            self.saved_state, self.run_saved = data, True
+
+    def load_run(self):
+        try:
+            self.restore(ET.parse(save_path()).getroot())
+            self.save_problem = ""
+        except Exception as error:  # for example its question set was changed or removed
+            print(f"Could not open {save_path().name}: {error!r}")
+            self.save_problem = "Your saved run doesn't match the current question sets"
+            self.go(self.title)
+
+    def restore(self, root):
+        def take(pool, taken, matches):  # the first match not already used, in case of repeated names
+            found = next((x for x in pool if x not in taken and matches(x)), None)
+            if found is None:
+                raise ValueError("something in the save no longer exists")
+            taken.append(found)
+
+        def category(e):
+            return lambda c: (c["set"], c["id"]) == (e.get("set"), e.get("id"))
+
+        name, hard = root.get("set"), root.get("hard") == "yes"
+        if name == RANDOM:
+            cats, every = [], [Item(c) for s in self.sets.values() for c in s[0]]
+            for e in root.findall("category"):
+                take(every, cats, category(e))
+            content = cats, *self.random_extras(cats)
+        else:
+            content = self.sets[name]
+        self.set_up(name, content, hard, False, False, False, {e.get("set") for e in root.findall("wildcard")})
+        for key in self.SWITCHES:
+            setattr(self, key, root.get(key) == "yes")
+        for key in self.COUNTS:
+            setattr(self, key, int(root.get(key)))
+        for e in root.findall("visited"):
+            take(self.cats, self.visited, category(e))
+        self.cat = self.visited[-1]
+        for e in root.findall("selected"):
+            take([q for c in self.visited for q in c["questions"]], self.selected, lambda q: (
+                q["cat"]["set"], q["cat"]["id"], q["text"]) == (e.get("set"), e.get("category"), e.text))
+        self.relics = {e.get("id") for e in root.findall("relic")}
+        self.offer = root.get("offer")
+        if not self.relic_info.keys() >= self.relics | ({self.offer} if self.offer else set()):
+            raise ValueError("a relic in the save no longer exists")
+        if root.get("boss"):
+            self.boss = next(e for e in self.enemies if e["category"] == "Boss"
+                             and (e["name"], e["level"]) == (root.get("boss"), self.cat["level"]))
+        self.saved_state, self.run_saved = self.snapshot(), True
+        self.go(self.shop)
+
+    def clear_save(self):  # the run is over; leaves a save from a different run alone
+        if self.run_saved:
+            save_path().unlink(missing_ok=True)
+            self.run_saved = False
 
     def map(self):
         level = min(c["level"] for c in self.cats if c not in self.visited)
@@ -686,6 +799,8 @@ class Game:
                     self.text(c["id"], 60)
                 if open_:
                     self.hits.append((r, lambda c=c: self.enter(c)))
+                    if USER.lower() == "debug":
+                        self.skips.append((r, lambda c=c: self.skip(c)))
 
     def answered_now(self):  # includes answers from the run in progress
         return {text for text, (right, _) in self.history.items() if right}
@@ -705,6 +820,22 @@ class Game:
             self.first_fight()
         else:
             self.open_shop()
+
+    def skip(self, cat):
+        """Debug user only: count a category as won without fighting, then open the shop."""
+        self.cat, self.boss = cat, None
+        self.visited.append(cat)
+        if len(self.visited) == 1:
+            self.selected = list(cat["questions"])  # as the first fight would have
+        self.enemy, self.missed = {"name": "debug skip"}, {}
+        self.win()
+        if len(self.visited) < len(self.cats) and not self.speedrun:  # speedruns have no shops
+            self.skipped = True
+            self.open_shop()
+
+    def leave_skipped(self):
+        self.skipped = False
+        self.go(self.map)
 
     def info(self):
         hint = "No Hints" if self.no_hints else self.cat["text"]
@@ -734,6 +865,7 @@ class Game:
     def open_shop(self):
         left = [r for r in self.relic_info if r not in self.relics]
         self.offer = random.choice(left) if left else None
+        self.saved_state = None  # what the save file holds, once saved from this shop
         self.go(self.shop)
 
     def buy(self):
@@ -824,8 +956,15 @@ class Game:
                     on=self.points > 0 and self.offer is not None)
         auto = Rect(244, 168, 48, 40)
         self.button((auto.x, auto.y, auto.w, auto.h), "AUTO", self.pick_newest, size=16)
-        self.button((300, 168, 300, 40), "Click again to keep point" if self.confirm else "Fight!",
-                    self.try_fight, on=len(self.selected) == self.need)
+        if self.skipped:  # debug: this category is already done
+            self.button((300, 168, 300, 40), "Back to map", self.leave_skipped)
+        else:
+            self.button((300, 168, 300, 40), "Click again to keep point" if self.confirm else "Fight!",
+                        self.try_fight, on=len(self.selected) == self.need)
+        saved = self.saved_state == self.snapshot()  # any change since makes it unsaved again
+        self.button((608, 168, 100, 40), "Saved!" if saved else "Save failed" if self.saved_state == "failed" else "Save",
+                    self.save_run, (40, 150, 70), 16)
+        self.button((716, 168, 100, 40), "Main menu", lambda: self.go(self.title), (110, 110, 120), 16, on=saved)
         if auto.collidepoint(self.mouse):  # drawn last so it sits on top
             tip = f"Selects the {self.need} newest questions you have unlocked, replacing your current picks."
             box = Rect(150, 214, 320, 16 + 22 * len(self.wrap(tip, 16, 300)))
@@ -984,6 +1123,7 @@ class Game:
                 self.feed, self.feed_colour = "Phoenix Feather saved you!", (20, 130, 40)
             if self.hp <= 0:
                 log(f"RUN LOST\t{datetime.now():%Y-%m-%d %H:%M}\t{self.cat['id']}" + self.stop_timer())
+                self.clear_save()
                 self.go(self.lost)
 
     def bar(self, x, y, value, maximum, label, colour):
@@ -1025,7 +1165,8 @@ class Game:
             date = f"{datetime.now():%Y-%m-%d %H:%M}"
             log(f"RUN WON\t{date}" + ("\tHARD" if self.hard else "") + ("\tNOHINTS" if self.no_hints else "")
                 + ("\tSPEEDRUN" if self.speedrun else "") + self.stop_timer())
-            wildcards = ", ".join(sorted(self.wild_on - {self.set_name})) or "none"
+            self.clear_save()
+            wildcards = ", ".join(sorted(self.wild_used)) or "none"
             with combined_path().open("a", encoding="utf-8") as f:
                 f.write(combined_row(self.set_name, date, self.hard, wildcards, self.bosses, self.no_hints, self.speedrun,
                                      self.run_time) + "\n")
@@ -1105,7 +1246,7 @@ class Game:
     def draw(self):
         self.dirty = False
         self.canvas.delete("all")
-        self.hits = []
+        self.hits, self.skips = [], []
         self.track = None
         self.view()
         if self.scroll > self.max_scroll:  # the content got shorter
@@ -1144,6 +1285,13 @@ class Game:
                 action()
                 break
         self.draw()  # refresh hit boxes before the next event
+
+    def on_right_click(self, e):
+        for rect, action in self.skips:
+            if rect.collidepoint(self.mouse_at(e)):
+                action()
+                self.draw()
+                break
 
     def on_wheel(self, notches):  # positive is up
         if self.max_scroll:
@@ -1198,6 +1346,7 @@ class Game:
         self.canvas.bind("<Motion>", self.on_motion)
         self.canvas.bind("<Leave>", self.on_leave)
         self.canvas.bind("<Button-1>", self.on_click)
+        self.canvas.bind("<Button-3>", self.on_right_click)
         self.canvas.bind("<B1-Motion>", self.on_drag)
         self.canvas.bind("<ButtonRelease-1>", self.on_release)
         self.root.bind("<KeyPress>", self.on_key)

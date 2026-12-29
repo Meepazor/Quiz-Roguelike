@@ -80,7 +80,7 @@ def load_categories(filename):
         col = c.find("colourId")
         cat = {"id": c.findtext("id"), "level": max(int(c.findtext("level")), 1),
                "colour": "#%02x%02x%02x" % tuple(int(col.get(k)) for k in "rgb"),
-               "text": c.findtext("mainText").replace("<br/>", "\n\n"), "questions": []}
+               "text": c.findtext("mainText").replace("<br/>", "\n"), "questions": []}
         for q in c.find("questions"):
             data = {k: int(q.findtext(k)) for k in
                     ("minPower", "maxPower", "plusAttack", "plusHealth", "stunTime")}

@@ -157,7 +157,7 @@ def read_log():
 # ---------- drawing ----------
 WHITE, BLACK, GREY, BG = (255,255,255), (20,20,20), (185,185,185), (242,242,238)
 
-WIDTH, HEIGHT = 900, 650
+WIDTH, HEIGHT = 900, 650  # everything is laid out at this size, then scaled to the window
 FRAME_MS = 30
 LONG_HINT = 12  # hints with more lines than this are folded away in the shop
 
@@ -183,9 +183,11 @@ class Game:
         LOGS.mkdir(exist_ok=True)
         self.root = tk.Tk()
         self.root.title("Quiz Roguelike (tkinter)")
-        self.root.resizable(False, False)
+        self.root.minsize(WIDTH // 2, HEIGHT // 2)
+        self.fullscreen = False
+        self.scale, self.left, self.top = 1, 0, 0  # window pixels per layout unit, and margins
         self.canvas = tk.Canvas(self.root, width=WIDTH, height=HEIGHT, bg=hex_colour(BG), highlightthickness=0)
-        self.canvas.pack()
+        self.canvas.pack(fill="both", expand=True)
         # negative sizes are pixels, positive ones would be points
         # Arial Narrow is what pygame picked for "arial" where it is installed
         family = "Arial Narrow" if "Arial Narrow" in tkfont.families(self.root) else "Arial"
@@ -204,6 +206,24 @@ class Game:
         self.nohints_on = False
         self.speed_on, self.speedrun = False, False
 
+    def on_resize(self, e):
+        self.scale = min(e.width / WIDTH, e.height / HEIGHT)
+        self.left, self.top = (e.width - WIDTH * self.scale) / 2, (e.height - HEIGHT * self.scale) / 2
+        for size, font in self.fonts.items():
+            font.configure(size=-max(1, round(size * self.scale)))
+        Game.wrap.cache_clear()  # measured with the old font sizes
+        self.dirty = True
+
+    def toggle_fullscreen(self):
+        self.fullscreen = not self.fullscreen
+        self.root.attributes("-fullscreen", self.fullscreen)  # on_resize does the rest
+
+    def place(self, x, y):  # layout position -> window position
+        return self.left + x * self.scale, self.top + y * self.scale
+
+    def mouse_at(self, e):  # window position -> layout position
+        return (e.x - self.left) / self.scale, (e.y - self.top) / self.scale
+
     @lru_cache(maxsize=4096)  # measuring text is slow in tkinter
     def wrap(self, text, size, width):
         lines = []
@@ -211,7 +231,7 @@ class Game:
             line = ""
             for word in para.split():
                 test = f"{line} {word}".strip()
-                if line and self.fonts[size].measure(test) > width:
+                if line and self.fonts[size].measure(test) > width * self.scale:
                     lines.append(line)
                     line = word
                 else:
@@ -225,6 +245,8 @@ class Game:
         if w <= 0 or h <= 0 or y >= HEIGHT or y + h <= 0:
             return
         colour = hex_colour(colour)
+        (x, y), w, h = self.place(x, y), w * self.scale, h * self.scale
+        width, radius = width * self.scale, radius * self.scale
         inset = width / 2
         x1, y1, x2, y2 = x + inset, y + inset, x + w - inset, y + h - inset
         style = dict(fill="", outline=colour, width=width) if width else dict(fill=colour, outline="", width=0)
@@ -239,17 +261,18 @@ class Game:
         self.canvas.create_polygon(points, **style)
 
     def circle(self, colour, centre, radius, width=0):
-        (x, y), r = centre, radius - max(width, 1) / 2  # a fill gets a 1px edge
+        (x, y), width = self.place(*centre), width * self.scale
+        r = radius * self.scale - max(width, 1) / 2  # a fill gets a 1px edge
         style = dict(outline=hex_colour(colour), width=width) if width else dict(fill=hex_colour(colour), outline=hex_colour(colour))
         self.canvas.create_oval(x - r, y - r, x + r, y + r, **style)
 
     def lines(self, colour, points, width):
-        self.canvas.create_line(points, fill=hex_colour(colour), width=width)
+        self.canvas.create_line([self.place(*p) for p in points], fill=hex_colour(colour), width=width * self.scale)
 
     def text(self, text, y, size=20, colour=BLACK, x=450, width=840, centre=True):
         for line in self.wrap(text, size, width):
             if line and -2 * size < y < HEIGHT:  # skip text scrolled out of view
-                self.canvas.create_text(x, y, text=line, font=self.fonts[size], fill=hex_colour(colour),
+                self.canvas.create_text(*self.place(x, y), text=line, font=self.fonts[size], fill=hex_colour(colour),
                                         anchor="n" if centre else "nw")
             y += size + 6
         return y
@@ -292,7 +315,7 @@ class Game:
         self.rect(WHITE, box, radius=8)
         self.rect((60, 70, 90), box, 2, radius=8)
         self.text(self.username + "|", 282, 28)
-        self.text(f"Letters, numbers and hyphens, up to {MAX_USERNAME} characters", 334, 16)
+        self.text(f"Example: barrettr", 334, 16)
         self.button((350, 380, 200, 50), "Continue", self.log_in, on=bool(self.username))
 
     def log_in(self):
@@ -1047,21 +1070,33 @@ class Game:
         if self.scroll > self.max_scroll:  # the content got shorter
             self.scroll_to(self.max_scroll)
             return
+        # bottom right corner, or top right where a list scrolls through the bottom
+        scrolls = self.view in (self.shop, self.won, self.lost, self.missing_list)
+        self.button((776, 10 if scrolls else 616, 110, 26), "Exit fullscreen" if self.fullscreen else "Fullscreen",
+                    self.toggle_fullscreen, (110, 110, 120), 16)
         if self.view == self.fight and self.shake > 0:  # shake and red border
-            self.canvas.move("all", random.randint(-6, 6), random.randint(-6, 6))
+            self.canvas.move("all", random.randint(-6, 6) * self.scale, random.randint(-6, 6) * self.scale)
             self.rect((210, 40, 40), (0, 0, WIDTH, HEIGHT), 8)
+        self.cover_margins()
+
+    def cover_margins(self):  # hides anything hanging over the edge of the layout
+        w, h = self.canvas.winfo_width(), self.canvas.winfo_height()
+        right, bottom = self.place(WIDTH, HEIGHT)
+        for x1, y1, x2, y2 in ((0, 0, self.left, h), (right, 0, w, h), (0, 0, w, self.top), (0, bottom, w, h)):
+            if x2 - x1 >= 1 and y2 - y1 >= 1:
+                self.canvas.create_rectangle(x1, y1, x2, y2, fill=hex_colour(BG), width=0)
 
     def on_motion(self, e):
-        self.mouse, self.dirty = (e.x, e.y), True  # hover effects, redrawn on the next tick
+        self.mouse, self.dirty = self.mouse_at(e), True  # hover effects, redrawn on the next tick
 
     def on_leave(self, e):
         self.mouse, self.dirty = (-1, -1), True
 
     def on_click(self, e):
-        self.mouse = (e.x, e.y)
-        if self.track and e.x >= 884 and self.track[0] <= e.y < self.track[0] + self.track[1]:
+        self.mouse = x, y = self.mouse_at(e)
+        if self.track and 884 <= x < WIDTH and self.track[0] <= y < self.track[0] + self.track[1]:
             self.dragging = True
-            self.drag_scrollbar(e.y)
+            self.drag_scrollbar(y)
             return
         for rect, action in reversed(self.hits):
             if rect.collidepoint(self.mouse):
@@ -1074,14 +1109,19 @@ class Game:
             self.scroll_to(self.scroll - notches * 40)
 
     def on_drag(self, e):
-        self.mouse, self.dirty = (e.x, e.y), True
+        self.mouse, self.dirty = self.mouse_at(e), True
         if self.dragging and self.track:
-            self.drag_scrollbar(e.y)
+            self.drag_scrollbar(self.mouse[1])
 
     def on_release(self, e):
         self.dragging = False
 
     def on_key(self, e):
+        if e.keysym == "F11" or (e.keysym == "Escape" and self.fullscreen):
+            if e.keycode not in self.held:
+                self.held.add(e.keycode)
+                self.toggle_fullscreen()
+            return
         if self.view == self.login:  # before the repeat check, so backspace can be held
             self.held.add(e.keycode)
             self.type_username(e)
@@ -1113,6 +1153,7 @@ class Game:
         self.root.after(FRAME_MS, self.tick)
 
     def run(self):
+        self.canvas.bind("<Configure>", self.on_resize)
         self.canvas.bind("<Motion>", self.on_motion)
         self.canvas.bind("<Leave>", self.on_leave)
         self.canvas.bind("<Button-1>", self.on_click)

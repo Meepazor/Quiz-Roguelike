@@ -1,6 +1,7 @@
 """Quiz Roguelike, tkinter version. Run: python quiz_game_tkinter.py"""
 import math
 import random
+import re
 import subprocess
 import sys
 import time
@@ -20,6 +21,7 @@ MAX_USERNAME = 20
 # ---------- data ----------
 # Sets are question_sets/<Name>.xml, with optional <Name>.enemies.xml and <Name>.relics.xml
 # Sets without their own relics file use General Knowledge.relics.xml
+# Text can use <b>bold</b>, and hints <br/>, written either as tags or escaped (&lt;b&gt;)
 # A relic's <id> picks its effect in the code; <name> and <description> are only displayed
 RANDOM = "TRUE RANDOM"  # mixes categories from every set; unlocked by winning any set
 # health, min attack, max attack, speed per level, for sets without enemies
@@ -74,22 +76,47 @@ def history():  # question text -> [times right, times wrong]
             out.setdefault(part[2], [0, 0])[part[0] == "WRONG"] += 1
     return out
 
+def markup(element):
+    """Text of an element, keeping any <b> and <br/> inside it as plain characters."""
+    if element is None:
+        return None
+    out = element.text or ""
+    for child in element:
+        inner = markup(child)
+        out += "<br/>" if child.tag == "br" else f"<b>{inner}</b>" if child.tag == "b" else inner
+        out += child.tail or ""
+    return out
+
+BOLD_TAG = re.compile(r"(</?b>)", re.IGNORECASE)
+
+def bold_runs(text, bold=False):
+    """Split into (text, is it bold) pieces, and whether bold is still on at the end."""
+    runs = []
+    for part in BOLD_TAG.split(text):
+        if BOLD_TAG.fullmatch(part):
+            bold = part[1] != "/"
+        elif part:
+            runs.append((part, bold))
+    return runs, bold
+
 def load_categories(filename):
     cats = []
     for c in ET.parse(HERE / filename).getroot().findall("category"):
         col = c.find("colourId")
         cat = {"id": c.findtext("id"), "level": max(int(c.findtext("level")), 1),
                "colour": "#%02x%02x%02x" % tuple(int(col.get(k)) for k in "rgb"),
-               "text": c.findtext("mainText").replace("<br/>", "\n"), "questions": []}
+               "text": re.sub(r"<br\s*/?>", "\n", markup(c.find("mainText"))), "questions": []}
         for q in c.find("questions"):
             data = {k: int(q.findtext(k)) for k in
                     ("minPower", "maxPower", "plusAttack", "plusHealth", "stunTime")}
             answers = q.find("answerList")
-            data.update(text=q.findtext("questionText"), cat=cat,
+            shown = markup(q.find("questionText"))
+            # text is the question's name in the logs, so adding bold later keeps its progress
+            data.update(text=BOLD_TAG.sub("", shown), shown=shown, cat=cat,
                         hard=q.get("type") == "difficult",  # question only asked on hard
                         # first normal answer is the correct one
-                        answers=[a.text for a in answers if a.get("type") != "difficult"],
-                        extra=[a.text for a in answers if a.get("type") == "difficult"])
+                        answers=[markup(a) for a in answers if a.get("type") != "difficult"],
+                        extra=[markup(a) for a in answers if a.get("type") == "difficult"])
             cat["questions"].append(data)
         cats.append(cat)
     return cats
@@ -120,7 +147,7 @@ def load_enemies(filename):
     return out
 
 def load_relics(filename):  # id -> (name, description)
-    return {r.findtext("id"): (r.findtext("name"), r.findtext("description"))
+    return {r.findtext("id"): (markup(r.find("name")), markup(r.find("description")))
             for r in ET.parse(HERE / filename).getroot().findall("relic")}
 
 def format_time(seconds):
@@ -192,6 +219,7 @@ class Game:
         # Arial Narrow is what pygame picked for "arial" where it is installed
         family = "Arial Narrow" if "Arial Narrow" in tkfont.families(self.root) else "Arial"
         self.fonts = {s: tkfont.Font(self.root, family=family, size=-s) for s in (16, 20, 28, 40)}
+        self.bold_fonts = {s: tkfont.Font(self.root, family=family, size=-s, weight="bold") for s in self.fonts}
         self.mouse, self.held, self.dirty = (-1, -1), set(), True
         self.sets, self.bad = find_sets()
         self.max_scroll, self.floats, self.shake = 0, [], 0
@@ -209,7 +237,7 @@ class Game:
     def on_resize(self, e):
         self.scale = min(e.width / WIDTH, e.height / HEIGHT)
         self.left, self.top = (e.width - WIDTH * self.scale) / 2, (e.height - HEIGHT * self.scale) / 2
-        for size, font in self.fonts.items():
+        for size, font in [*self.fonts.items(), *self.bold_fonts.items()]:
             font.configure(size=-max(1, round(size * self.scale)))
         Game.wrap.cache_clear()  # measured with the old font sizes
         self.dirty = True
@@ -226,18 +254,26 @@ class Game:
 
     @lru_cache(maxsize=4096)  # measuring text is slow in tkinter
     def wrap(self, text, size, width):
-        lines = []
+        lines, bold = [], False
         for para in text.split("\n"):
             line = ""
             for word in para.split():
-                test = f"{line} {word}".strip()
-                if line and self.fonts[size].measure(test) > width * self.scale:
+                if "<" in word or bold:  # give each word its own tags, as bold can run over several lines
+                    runs, bold = bold_runs(word, bold)
+                    word = "".join(f"<b>{t}</b>" if b else t for t, b in runs)
+                    if not word:  # just a tag
+                        continue
+                test = f"{line} {word}".strip().replace("</b> <b>", " ")
+                if line and self.measure(test, size) > width * self.scale:
                     lines.append(line)
                     line = word
                 else:
                     line = test
             lines.append(line)
         return lines
+
+    def measure(self, line, size):
+        return sum((self.bold_fonts if bold else self.fonts)[size].measure(part) for part, bold in bold_runs(line)[0])
 
     def rect(self, colour, rect, width=0, radius=0):
         """Filled rectangle, or an outline drawn inside its edge if width is given."""
@@ -272,8 +308,13 @@ class Game:
     def text(self, text, y, size=20, colour=BLACK, x=450, width=840, centre=True):
         for line in self.wrap(text, size, width):
             if line and -2 * size < y < HEIGHT:  # skip text scrolled out of view
-                self.canvas.create_text(*self.place(x, y), text=line, font=self.fonts[size], fill=hex_colour(colour),
-                                        anchor="n" if centre else "nw")
+                left, top = self.place(x, y)
+                if centre:
+                    left -= self.measure(line, size) / 2
+                for part, bold in bold_runs(line)[0]:
+                    font = (self.bold_fonts if bold else self.fonts)[size]
+                    self.canvas.create_text(left, top, text=part, font=font, fill=hex_colour(colour), anchor="nw")
+                    left += font.measure(part)
             y += size + 6
         return y
 
@@ -545,7 +586,7 @@ class Game:
                 continue
             y = self.text(f"Level {c['level']}: {c['id']}  ({len(left)})", y, 20, c["colour"], 60, 780, False) + 2
             for q in left:
-                y = self.text(q["text"], y, 16, BLACK, 80, 760, False)
+                y = self.text(q["shown"], y, 16, BLACK, 80, 760, False)
             y += 14
         self.rect(BG, (0, 0, 900, 140))  # header covers scrolled text
         self.scrollbar(145, 640, y + 20)
@@ -747,7 +788,7 @@ class Game:
                 extras = "".join(f", {lbl} {q[k]}" for k, lbl in
                                  (("plusAttack", "+attack"), ("plusHealth", "+health"),
                                   ("stunTime", "stun")) if q[k])
-                label = f"{q['text']}  [{q['minPower']}-{q['maxPower']} dmg{extras}]"
+                label = f"{q['shown']}  [{q['minPower']}-{q['maxPower']} dmg{extras}]"
                 needed = (self.set_name != RANDOM and not q["hard"]
                           and q["text"] not in answered)
                 lines = self.wrap(label, 16, 780)
@@ -966,7 +1007,7 @@ class Game:
         self.text(foe + me, 135)
         self.text(self.feed, 175, colour=self.feed_colour)
         self.rect(self.q["cat"]["colour"], (40, 220, 820, 100), radius=10)
-        self.text(self.q["text"], 240, 20, WHITE, width=780)
+        self.text(self.q["shown"], 240, 20, WHITE, width=780)
         step = min(72, 260 // len(self.options))  # squeeze to fit more than 3 answers
         for i, a in enumerate(self.options):
             self.button((150, 340 + i * step, 600, min(60, step - 6)), f"{a}",
@@ -1037,7 +1078,7 @@ class Game:
         self.text("Questions you missed" if self.missed else "No questions missed!", y, 20)
         y += 40
         for q in self.missed.values():
-            y = self.text(q["text"], y, 20, q["cat"]["colour"])
+            y = self.text(q["shown"], y, 20, q["cat"]["colour"])
             y = self.text("Answer: " + q["answers"][0], y, 16) + 14
         self.rect(BG, (0, 0, 900, 170))
         self.scrollbar(175, 640, y + 10)

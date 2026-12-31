@@ -28,12 +28,12 @@
   <relic>
     <id>opening_strike</id>
     <name>Booster Stage</name>
-    <description>First correct answer each fight does +25 damage</description>
+    <description>First correct answer each fight does +20 damage</description>
   </relic>
   <relic>
     <id>sharpened_quill</id>
     <name>Laser Cutter</name>
-    <description>Every correct answer does +2 to 5 damage</description>
+    <description>Every correct answer does +1 to 4 damage</description>
   </relic>
   <relic>
     <id>hourglass</id>

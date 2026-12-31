@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import time
+import traceback
 import tkinter as tk
 import xml.etree.ElementTree as ET
 from datetime import datetime
@@ -177,8 +178,11 @@ def copy_to_clipboard(text):  # uses the system's own tool; False if there isn't
     return False
 
 def log(line):
-    with LOG.open("a", encoding="utf-8") as f:
-        f.write(line + "\n")
+    try:
+        with LOG.open("a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    except OSError as error:  # a locked file must not stop the fight
+        print("Could not write to the log:", error)
 
 def read_log():
     lines = LOG.read_text(encoding="utf-8").splitlines() if LOG.exists() else []
@@ -764,12 +768,16 @@ class Game:
         if root.get("boss"):
             self.boss = next(e for e in self.enemies if e["category"] == "Boss"
                              and (e["name"], e["level"]) == (root.get("boss"), self.cat["level"]))
+        self.add_current()
         self.saved_state, self.run_saved = self.snapshot(), True
         self.go(self.shop)
 
     def clear_save(self):  # the run is over; leaves a save from a different run alone
         if self.run_saved:
-            save_path().unlink(missing_ok=True)
+            try:
+                save_path().unlink(missing_ok=True)
+            except OSError as error:
+                print("Could not delete the save:", error)
             self.run_saved = False
 
     def map(self):
@@ -866,6 +874,7 @@ class Game:
         left = [r for r in self.relic_info if r not in self.relics]
         self.offer = random.choice(left) if left else None
         self.saved_state = None  # what the save file holds, once saved from this shop
+        self.add_current()
         self.go(self.shop)
 
     def buy(self):
@@ -873,12 +882,21 @@ class Game:
         self.offer = None
         self.points -= 1
 
+    def attack_step(self, upgrade):
+        """Damage added by one attack upgrade, counting from 0: 3, 3, 2, 2, then 1 each."""
+        return 3 if upgrade < 2 else 2 if upgrade < 4 else 1
+
+    def attack_bonus(self):
+        return sum(self.attack_step(i) for i in range(self.atk))
+
     def upgrade(self, attr):
         setattr(self, attr, getattr(self, attr) + 1)
         self.points -= 1
         self.confirm = False
 
     def toggle(self, q):
+        if q in self.current_questions():
+            return
         if q in self.selected:
             self.selected.remove(q)
         elif len(self.selected) < self.need:
@@ -888,6 +906,17 @@ class Game:
         # up to 3x (hard: 4x) the normal question count of the first category played
         base = sum(not q["hard"] for q in self.visited[0]["questions"])
         return min((4 if self.hard else 3) * base, sum(len(c["questions"]) for c in self.visited))
+
+    def current_questions(self):
+        """The current category's questions, which are always selected."""
+        return self.cat["questions"][-self.question_limit():]
+
+    def add_current(self):
+        """Select the current questions, keeping the player's own picks that still fit."""
+        current = self.current_questions()
+        own = [q for q in self.selected if q not in current]
+        room = self.question_limit() - len(current)
+        self.selected = current + own[max(len(own) - room, 0):]
 
     def pick_newest(self):
         """Select the last questions in unlock order, replacing the current choice."""
@@ -930,7 +959,7 @@ class Game:
                     continue
                 self.rect(c["colour"], r, radius=6)
                 tick = Rect(40, r.centery - 9, 18, 18)
-                self.rect(WHITE, tick, 0 if q in self.selected else 2)
+                self.rect(GREY if q in self.current_questions() else WHITE, tick, 0 if q in self.selected else 2)
                 if q in self.selected:
                     self.lines(BLACK, [(tick.x+3, tick.y+9), (tick.x+7, tick.y+14), (tick.x+15, tick.y+4)], 3)
                 self.text(label, r.y + 8, 16, WHITE, 70, 780, False)
@@ -941,14 +970,15 @@ class Game:
         self.rect(BG, (0, 0, 900, top))
         self.scrollbar(top + 5, 640, y)
         self.text(f"Shop: {self.points} skill point(s)", 10, 28)
-        skills = [("atk", f"Attack +3 (now {self.atk * 3})"),
+        skills = [("atk", f"Attack +{self.attack_step(self.atk)} (now {self.attack_bonus()})"),
                   ("hp_up", f"Health +15 (now {100 + self.hp_up * 15})"),
                   ("rand_up", f"Random -5% (now {20 - self.rand_up * 5}%)"),
                   ("init_up", f"Initiative +1s (now {self.init_up}s)")]
         for i, (attr, label) in enumerate(skills):
             on = self.points > 0 and not (attr == "rand_up" and self.rand_up >= 4)
             self.button((20 + i * 218, 50, 206, 44), label, lambda a=attr: self.upgrade(a), size=16, on=on)
-        self.text(f"Selected {len(self.selected)}/{self.need}  (scroll for more)" + (f"  |  BOSS: {self.boss['desc']}" if self.boss else ""), 142,
+        fixed = len(self.current_questions())
+        self.text(f"Your picks: {len(self.selected) - fixed}/{self.need - fixed}, plus {fixed} from this category" + (f"  |  BOSS: {self.boss['desc']}" if self.boss else ""), 142,
                   16 if self.boss else 20)
         relic = ("Relic - {}: {}".format(*self.relic_info[self.offer]) if self.offer
                  else "No relic on offer")
@@ -996,6 +1026,7 @@ class Game:
         self.correct, self.missed, self.floats, self.q = set(), {}, [], None
         self.spared, self.struck = False, False
         self.feed, self.feed_colour = "Fight!", BLACK
+        self.must_ask = random.sample(self.current_questions(), len(self.current_questions()))
         self.next_question()
         self.go(self.fight)
 
@@ -1012,6 +1043,8 @@ class Game:
             pool = [q for q in self.selected if q["text"] not in self.correct]
         else:
             pool = self.selected
+        if self.must_ask:  # the current category comes first
+            pool = [self.must_ask.pop()]
         # never the same question twice in a row (unless there is only one)
         pool = ([q for q in pool if q is not self.q]
                 or [q for q in self.selected if q is not self.q] or self.selected)
@@ -1048,11 +1081,11 @@ class Game:
                 self.my_stun = 2.5 if "quick_recovery" in self.relics else 5.0
             return
         self.streak += 1
-        damage = random.randint(q["minPower"], q["maxPower"]) + self.atk * 3 + self.bonus_atk
+        damage = random.randint(q["minPower"], q["maxPower"]) + self.attack_bonus() + self.bonus_atk
         if "sharpened_quill" in self.relics:
-            damage += random.randint(2, 5)
+            damage += random.randint(1, 4)
         if "opening_strike" in self.relics and not self.struck:
-            damage += 25
+            damage += 20
         self.struck = True
         if "combo_charm" in self.relics and self.streak % 3 == 0:
             damage *= 2
@@ -1062,7 +1095,11 @@ class Game:
             damage = round(damage * 0.6)
         elif self.power == "block":
             damage = max(damage - 5, 0)
+        before = max(self.foe_hp, 0)  # health as the player sees it
         self.foe_hp -= damage
+        if damage and max(self.foe_hp, 0) == before:
+            self.force_win()
+            return
         plus_atk, plus_hp = (0, 0) if self.power == "nullify" else (q["plusAttack"], q["plusHealth"])
         self.bonus_atk += plus_atk
         self.max_hp += plus_hp
@@ -1115,7 +1152,8 @@ class Game:
                 self.float_text(f"+{heal}", 670, (20, 130, 40))
                 return
             self.hp -= hit
-            self.shake = 0.25
+            lost = 1 - self.hp / self.max_hp
+            self.shake = 0.25 * min(lost / 0.8, 1)  # full shake at 20% health or less
             self.float_text(f"-{hit}", 230, (190, 50, 50))
             if self.hp <= 0 and "phoenix_feather" in self.relics and not self.revived:
                 self.revived = True
@@ -1157,19 +1195,34 @@ class Game:
         for text, x, colour, age in self.floats:
             self.text(text, int(70 - age * 45), 40, colour, x)
 
+    def force_win(self):
+        """Fallback: the enemy was already at 0, so an earlier hit should have ended the fight but something failed."""
+        print("Fallback used: the enemy was already at 0 health, so the fight was ended")
+        try:
+            self.win()
+        except Exception:
+            traceback.print_exc()
+            self.go(self.map if self.speedrun and len(self.visited) < len(self.cats) else self.won)
+
     def win(self):
         log(f"FIGHT WON\t{self.cat['id']}\t{self.enemy['name']}")
         if len(self.visited) == len(self.cats):
-            if not combined_path().exists():
-                self.sync()  # keep earlier wins, before this one is logged
+            try:
+                if not combined_path().exists():
+                    self.sync()  # keep earlier wins, before this one is logged
+            except OSError as error:
+                print("Could not build the combined log:", error)
             date = f"{datetime.now():%Y-%m-%d %H:%M}"
             log(f"RUN WON\t{date}" + ("\tHARD" if self.hard else "") + ("\tNOHINTS" if self.no_hints else "")
                 + ("\tSPEEDRUN" if self.speedrun else "") + self.stop_timer())
             self.clear_save()
             wildcards = ", ".join(sorted(self.wild_used)) or "none"
-            with combined_path().open("a", encoding="utf-8") as f:
-                f.write(combined_row(self.set_name, date, self.hard, wildcards, self.bosses, self.no_hints, self.speedrun,
-                                     self.run_time) + "\n")
+            try:
+                with combined_path().open("a", encoding="utf-8") as f:
+                    f.write(combined_row(self.set_name, date, self.hard, wildcards, self.bosses, self.no_hints,
+                                         self.speedrun, self.run_time) + "\n")
+            except OSError as error:
+                print("Could not write to the combined log:", error)
         else:
             self.points += 1
         if self.speedrun and len(self.visited) < len(self.cats):
@@ -1257,7 +1310,8 @@ class Game:
         self.button((776, 10 if scrolls else 616, 110, 26), "Exit fullscreen" if self.fullscreen else "Fullscreen",
                     self.toggle_fullscreen, (110, 110, 120), 16)
         if self.view == self.fight and self.shake > 0:  # shake and red border
-            self.canvas.move("all", random.randint(-6, 6) * self.scale, random.randint(-6, 6) * self.scale)
+            power = 6 * self.scale * self.shake / 0.25
+            self.canvas.move("all", random.uniform(-power, power), random.uniform(-power, power))
             self.rect((210, 40, 40), (0, 0, WIDTH, HEIGHT), 8)
         self.cover_margins()
 

@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Special powers for enemies. A boss uses one through power="..." in an enemies file.
+     elite="yes" lets it appear on elite spots on the map. Effect types are listed in README.md. -->
+<traits>
+  <trait id="armour" name="Armoured" desc="Takes 40% less damage"><effect type="damage_taken" value="0.6" /></trait>
+  <trait id="block" name="Shielded" desc="Takes 5 less damage from every answer" elite="yes"><effect type="block" value="5" /></trait>
+  <trait id="brutal" name="Brutal" desc="Deals 25% more damage" elite="yes"><effect type="damage" value="1.25" /></trait>
+  <trait id="immune" name="Unshakeable" desc="Immune to stuns"><effect type="stun_immune" /></trait>
+  <trait id="nullify" name="Nullifying" desc="Your attack and health bonuses from questions are disabled"><effect type="no_bonuses" /></trait>
+  <trait id="enrage" name="Enraged" desc="Deals 25% less damage, but each wrong answer doubles its attack"><effect type="rage" start="0.75" multiply="2" /></trait>
+  <trait id="leech" name="Leeching" desc="Every third attack heals it instead"><effect type="drain" every="3" multiply="4" /></trait>
+
+  <trait id="tough" name="Tough" desc="Has 30% more health" elite="yes"><effect type="health" value="1.3" /></trait>
+  <trait id="frenzied" name="Frenzied" desc="Attacks 20% faster" elite="yes"><effect type="interval" value="0.8" /></trait>
+  <trait id="spiky" name="Spiky" desc="Correct answers cost you 1 health" elite="yes"><effect type="thorns" value="1" /></trait>
+  <trait id="slippery" name="Slippery" desc="Avoids your first 2 hits" elite="yes"><effect type="ignore_hits" value="2" /></trait>
+  <trait id="mending" name="Mending" desc="Heals 1 health a second" elite="yes"><effect type="regenerate" value="1" /></trait>
+  <trait id="gloating" name="Gloating" desc="Heals 30 when you answer wrong" elite="yes"><effect type="heal_on_wrong" value="30" /></trait>
+  <trait id="examiner" name="Examining" desc="Asks the questions you find hardest" elite="yes"><effect type="asks_missed" value="6" /></trait>
+  <trait id="specialist" name="Specialist" desc="Only asks about its own topic, and hits 10% harder" elite="yes"><effect type="own_category" /><effect type="damage" value="1.1" /></trait>
+  <trait id="fidgety" name="Fidgety" desc="Shuffles the answers every 4 seconds" elite="yes"><effect type="reshuffle" seconds="4" /></trait>
+  <trait id="strict" name="Strict" desc="You cannot use items" elite="yes"><effect type="no_items" /></trait>
+  <trait id="headteacher" name="Headteacher" desc="No items allowed, and it asks the questions you find hardest"><effect type="no_items" /><effect type="asks_missed" value="6" /></trait>
+</traits>

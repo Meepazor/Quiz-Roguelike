@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Earned across all of a user's runs. stat names are listed in README.md. -->
+<achievements>
+  <achievement id="first_win_fight" name="First Lesson" desc="Win a fight" stat="fights" at_least="1" />
+  <achievement id="fights_50" name="Regular Student" desc="Win 50 fights" stat="fights" at_least="50" />
+  <achievement id="fights_200" name="Veteran" desc="Win 200 fights" stat="fights" at_least="200" />
+  <achievement id="losses_1" name="Learning Experience" desc="Lose a run. It happens!" stat="losses" at_least="1" />
+  <achievement id="win_1" name="Graduate" desc="Win a run" stat="wins" at_least="1" />
+  <achievement id="win_5" name="Postgraduate" desc="Win 5 runs" stat="wins" at_least="5" />
+  <achievement id="win_20" name="Doctorate" desc="Win 20 runs" stat="wins" at_least="20" />
+  <achievement id="hard_1" name="Honours" desc="Win a run on Hard" stat="hard_wins" at_least="1" />
+  <achievement id="nohints_1" name="By Heart" desc="Win a run with No Hints" stat="nohints_wins" at_least="1" />
+  <achievement id="speedrun_1" name="Speed Reader" desc="Win a speedrun" stat="speedrun_wins" at_least="1" />
+  <achievement id="challenge_1" name="Extra Credit" desc="Win a run with a challenge on" stat="challenge_wins" at_least="1" />
+  <achievement id="challenge_3" name="Overachiever" desc="Win a run with 3 challenges on" stat="most_challenges" at_least="3" />
+  <achievement id="streak_15" name="On a Roll" desc="Answer 15 questions in a row correctly" stat="streak" at_least="15" />
+  <achievement id="streak_40" name="Unstoppable" desc="Answer 40 questions in a row correctly" stat="streak" at_least="40" />
+  <achievement id="flawless_5" name="Full Marks" desc="Win 5 fights without a wrong answer" stat="flawless" at_least="5" />
+  <achievement id="flawless_25" name="Top of the Class" desc="Win 25 fights without a wrong answer" stat="flawless" at_least="25" />
+  <achievement id="correct_500" name="Five Hundred" desc="Answer 500 questions correctly" stat="correct" at_least="500" />
+  <achievement id="recall_10" name="Note Taker" desc="Fill 10 gaps correctly from the notes" stat="recall_right" at_least="10" />
+  <achievement id="recall_100" name="Walking Textbook" desc="Fill 100 gaps correctly from the notes" stat="recall_right" at_least="100" />
+  <achievement id="recall_perfect_5" name="Total Recall" desc="Get 5 perfect memory tests" stat="recall_perfect" at_least="5" />
+  <achievement id="elites_5" name="Giant Slayer" desc="Defeat 5 elite enemies" stat="elites" at_least="5" />
+  <achievement id="bosses_5" name="Boss Battler" desc="Defeat 5 bosses" stat="bosses" at_least="5" />
+  <achievement id="items_10" name="Well Prepared" desc="Use 10 items" stat="items" at_least="10" />
+  <achievement id="events_10" name="Explorer" desc="Take part in 10 events" stat="events" at_least="10" />
+  <achievement id="days_5" name="Good Habits" desc="Play on 5 different days" stat="days" at_least="5" />
+  <achievement id="mastered_10" name="Getting It" desc="Master 10 questions" stat="mastered" at_least="10" />
+  <achievement id="mastered_30" name="Expert" desc="Master 30 questions" stat="mastered" at_least="30" />
+  <achievement id="mastered_all" name="Complete Mastery" desc="Master every question in a set" stat="mastered_percent" at_least="100" />
+</achievements>

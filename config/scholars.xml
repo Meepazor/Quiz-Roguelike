@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Who you play as. unlock: the id of an achievement (leave out to have it from the start).
+     item / relic: what they start with, as ids separated by commas. -->
+<scholars>
+  <scholar id="student" name="Student" desc="No strengths, no weaknesses" />
+  <scholar id="librarian" name="Librarian" desc="Starts with 2 Open Notes, but does 10% less damage" unlock="first_win_fight" item="open_notes,open_notes"><effect type="damage" value="0.9" /></scholar>
+  <scholar id="historian" name="Historian" desc="Memory tests give +3 more attack per right answer, but -15 health" unlock="recall_10"><effect type="recall_attack" value="3" /><effect type="health" value="-15" /></scholar>
+  <scholar id="athlete" name="Athlete" desc="+30 health and recovers 30% faster, but does 3 less damage" unlock="losses_1"><effect type="health" value="30" /><effect type="wrong_stun" value="0.7" /><effect type="attack" value="-3" /></scholar>
+  <scholar id="debater" name="Debater" desc="+1 damage for each answer in a streak, up to +15, but stuns last 40% longer" unlock="streak_15"><effect type="streak_attack" value="1" max="15" /><effect type="wrong_stun" value="1.4" /></scholar>
+  <scholar id="tinkerer" name="Tinkerer" desc="Starts with 2 items, carries 1 more and finds more, but -20 health" unlock="items_10" item="random,random"><effect type="item_slots" value="1" /><effect type="item_chance" value="20" /><effect type="health" value="-20" /></scholar>
+  <scholar id="perfectionist" name="Perfectionist" desc="+35% damage, but you have 40 less health" unlock="flawless_5"><effect type="damage" value="1.35" /><effect type="health" value="-40" /></scholar>
+  <scholar id="collector" name="Collector" desc="Starts with a random relic, but takes 10% more damage" unlock="win_1" relic="random"><effect type="damage_taken" value="1.1" /></scholar>
+  <scholar id="professor" name="Professor" desc="+10 damage on new questions, but 10% more random questions" unlock="mastered_30"><effect type="new_question_attack" value="10" /><effect type="random_chance" value="10" /></scholar>
+</scholars>

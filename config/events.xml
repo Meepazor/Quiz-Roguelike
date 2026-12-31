@@ -1,0 +1,139 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Things that can happen between fights. Each happens at most once a run.
+     {topic} is the category you just finished.
+     choice:  cost = skill points it takes, test = gaps to fill in from notes you have already read
+     outcome: on = right or wrong (after a test, every gap must be right), chance = how likely among the others
+              points, items, relics = how many you gain (points can be negative), item = one particular item id
+              lose_item = yes takes a random item
+              effects inside it last for fights="N" fights, or the rest of the run if left out
+     question_sets/<Set>.events.xml can add events for one set, or replace one by using the same id. -->
+<events>
+  <event id="lost_pupil" title="A Lost Pupil">
+    <text>A younger pupil is stuck on their homework about {topic}. "Can you help me?"</text>
+    <choice label="Help with one question" test="1">
+      <outcome on="right" text="They grin and hand you something from their bag." items="1" />
+      <outcome on="wrong" text="You work it out together in the end. You both learned something." />
+    </choice>
+    <choice label="Help with the whole page (3 questions)" test="3">
+      <outcome on="right" text="Teaching it made you understand it even better." points="1" items="1" />
+      <outcome on="wrong" text="Not quite, but they are grateful for your time." />
+    </choice>
+    <choice label="Wish them luck"><outcome text="They will manage. Probably." /></choice>
+  </event>
+  <event id="old_professor" title="The Old Professor">
+    <text>A professor blocks the corridor. "Before you pass: what do you remember about what you have read?"</text>
+    <choice label="Take the test (2 questions)" test="2">
+      <outcome on="right" text='"Excellent! Take this, you have earned it."' relics="1" />
+      <outcome on="wrong" text='"Hmph. Back to your books." You feel a little shaken.' fights="1"><effect type="health" value="-10" /></outcome>
+    </choice>
+    <choice label="Take the long way round"><outcome text="It costs you nothing but time." /></choice>
+  </event>
+  <event id="vending_machine" title="A Humming Vending Machine">
+    <text>It accepts skill points, somehow.</text>
+    <choice label="Buy two mystery items" cost="1"><outcome text="Clunk. Clunk." items="2" /></choice>
+    <choice label="Shake it">
+      <outcome chance="50" text="Something falls out!" items="1" />
+      <outcome chance="50" text="It falls on your foot." fights="1"><effect type="health" value="-15" /></outcome>
+    </choice>
+    <choice label="Leave it alone"><outcome text="You walk on, slightly thirsty." /></choice>
+  </event>
+  <event id="study_group" title="Study Group">
+    <text>Some friends are revising {topic} and have saved you a seat.</text>
+    <choice label="Join in (3 questions)" test="3">
+      <outcome on="right" text="You know this inside out now." fights="3"><effect type="attack" value="5" /></outcome>
+      <outcome on="wrong" text="Someone explains the bit you missed." fights="1"><effect type="attack" value="3" /></outcome>
+    </choice>
+    <choice label="Just share their snacks"><outcome text="Fuel for the brain." item="snack" /></choice>
+  </event>
+  <event id="locked_cabinet" title="A Locked Cabinet">
+    <text>The lock has a puzzle on it. The answer must be in the notes somewhere.</text>
+    <choice label="Solve the puzzle" test="1">
+      <outcome on="right" text="Click! There is a relic inside." relics="1" />
+      <outcome on="wrong" text="The lock jams shut." />
+    </choice>
+    <choice label="Force it open">
+      <outcome chance="40" text="It gives way!" relics="1" />
+      <outcome chance="60" text="You hurt your shoulder." fights="2"><effect type="attack" value="-3" /></outcome>
+    </choice>
+    <choice label="Leave it"><outcome text="Some mysteries stay mysteries." /></choice>
+  </event>
+  <event id="strong_coffee" title="Strong Coffee">
+    <text>Someone has left a very large, very strong coffee on a desk.</text>
+    <choice label="Drink it all"><outcome text="Your thoughts are racing. So is everything else." fights="2"><effect type="damage" value="1.25" /><effect type="wrong_stun" value="1.5" /></outcome></choice>
+    <choice label="Have a sip"><outcome text="Just enough to focus." fights="1"><effect type="attack" value="4" /></outcome></choice>
+    <choice label="It is not yours"><outcome text="The owner saw that, and thanks you with a small gift." items="1" /></choice>
+  </event>
+  <event id="quiet_corner" title="A Quiet Corner">
+    <text>A soft chair, good light, and nobody else around. A good place to look back over {topic}.</text>
+    <choice label="Revise (2 questions)" test="2">
+      <outcome on="right" text="It has really sunk in." points="1" />
+      <outcome on="wrong" text="Now you know what to look at again." fights="1"><effect type="attack" value="2" /></outcome>
+    </choice>
+    <choice label="Take a nap"><outcome text="You wake up refreshed." fights="2"><effect type="health" value="25" /></outcome></choice>
+  </event>
+  <event id="bookshop" title="The Tiny Bookshop">
+    <text>"Everything must go," says the owner, who does not seem to want anything to go.</text>
+    <choice label="Buy a dusty relic" cost="2"><outcome text="It looks better already." relics="1" /></choice>
+    <choice label="Buy a set of notes" cost="1"><outcome text="Neat handwriting, too." item="open_notes" items="1" /></choice>
+    <choice label="Just browse">
+      <outcome chance="30" text="You find something tucked between two books." items="1" />
+      <outcome chance="70" text="A pleasant few minutes." />
+    </choice>
+  </event>
+  <event id="double_or_nothing" title="Double or Nothing">
+    <text>A gambler shuffles a stack of flash cards. "All or nothing on what you have read so far?"</text>
+    <choice label="Stake a point (2 questions)" cost="1" test="2">
+      <outcome on="right" text='"Beaten fair and square!"' points="3" />
+      <outcome on="wrong" text='"Better luck next time."' />
+    </choice>
+    <choice label="No thanks"><outcome text='"Smart," they admit.' /></choice>
+  </event>
+  <event id="messy_desk" title="Your Messy Desk">
+    <text>You could spend a moment tidying up, or hope for the best.</text>
+    <choice label="Tidy it"><outcome text="A clear desk, a clear mind." ><effect type="random_chance" value="-5" /></outcome></choice>
+    <choice label="Dig through the pile">
+      <outcome chance="70" text="So that is where that went!" items="2" />
+      <outcome chance="30" text="It all falls over, and something breaks." lose_item="yes" />
+    </choice>
+  </event>
+  <event id="mirror" title="The Honest Mirror">
+    <text>Your reflection says: "You could be stronger. It would cost you."</text>
+    <choice label="Trade health for power"><outcome text="You feel sharper, and thinner."><effect type="attack" value="4" /><effect type="health" value="-15" /></outcome></choice>
+    <choice label="Trade power for health"><outcome text="You feel sturdy, and slower."><effect type="health" value="30" /><effect type="attack" value="-2" /></outcome></choice>
+    <choice label="Look away"><outcome text="It mutters something rude." /></choice>
+  </event>
+  <event id="substitute" title="The Substitute Teacher">
+    <text>"I was told to teach {topic}, but I have not read it. Could you check my notes?"</text>
+    <choice label="Check them (2 questions)" test="2">
+      <outcome on="right" text='"You are a life saver. Here."' item="correction_fluid" items="1" points="1" />
+      <outcome on="wrong" text='"Hmm, are you sure? Let us look it up together."' />
+    </choice>
+    <choice label="Suggest a film instead"><outcome text="The whole class cheers." fights="1"><effect type="start_stun" value="3" /></outcome></choice>
+  </event>
+  <event id="rainstorm" title="Caught in the Rain">
+    <text>It is pouring, and your notes are getting wet.</text>
+    <choice label="Shield the notes"><outcome text="You are soaked, but every word survived." fights="2"><effect type="new_question_attack" value="8" /><effect type="health" value="-10" /></outcome></choice>
+    <choice label="Shield yourself"><outcome text="You find an umbrella. The notes will dry." item="umbrella" /></choice>
+  </event>
+  <event id="time_capsule" title="A Time Capsule">
+    <text>A box marked "Open when you have learned something."</text>
+    <choice label="Prove it (3 questions)" test="3">
+      <outcome on="right" text="Inside are a relic and a note: 'Well done.'" relics="1" points="1" />
+      <outcome on="wrong" text="It stays shut. For now." />
+    </choice>
+    <choice label="Bury it again"><outcome text="Somebody else will find it one day." /></choice>
+  </event>
+  <event id="noisy_rival" title="A Noisy Rival">
+    <text>"I bet you cannot even remember one thing about {topic}!"</text>
+    <choice label="Prove them wrong" test="1">
+      <outcome on="right" text="They go very quiet. You walk taller." fights="2"><effect type="damage" value="1.15" /></outcome>
+      <outcome on="wrong" text="They laugh, but you will not forget it again." fights="1"><effect type="missed_question_attack" value="8" /></outcome>
+    </choice>
+    <choice label="Ignore them"><outcome text="Good for you." fights="1"><effect type="shield" value="10" /></outcome></choice>
+  </event>
+  <event id="recycling_bin" title="The Recycling Bin">
+    <text>Somebody has thrown away perfectly good equipment.</text>
+    <choice label="Swap an item for something better"><outcome text="A fair trade." lose_item="yes" points="1" /></choice>
+    <choice label="Take what you can carry"><outcome text="One person's rubbish..." items="1" /></choice>
+  </event>
+</events>

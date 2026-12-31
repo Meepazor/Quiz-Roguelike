@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Items are used once, during a fight. Action types are listed in README.md.
+     hint="yes" keeps an item out of No Hints runs and speedruns. weight: how often it turns up (default 1). -->
+<items>
+  <item id="open_notes" name="Open Notes" desc="Pause the fight and read this question's notes" hint="yes" weight="2"><action type="notes" /></item>
+  <item id="sticky_note" name="Sticky Note" desc="Shows the line of the notes this question is about, with the answer covered" hint="yes" weight="2"><action type="clue" /></item>
+  <item id="eraser" name="Eraser" desc="Removes one wrong answer"><action type="eliminate" value="1" /></item>
+  <item id="snack" name="Snack" desc="Heal 30"><action type="heal" value="30" /></item>
+  <item id="smoke_bomb" name="Smoke Bomb" desc="Stuns the enemy for 6 seconds"><action type="stun" value="6" /></item>
+  <item id="umbrella" name="Umbrella" desc="Absorbs the next 25 damage"><action type="shield" value="25" /></item>
+  <item id="smelling_salts" name="Smelling Salts" desc="Ends your stun at once"><action type="cure" /></item>
+  <item id="pass_card" name="Pass Card" desc="Swap this question for another"><action type="skip" /></item>
+  <item id="exclamation" name="Exclamation" desc="Your next correct answer does double damage"><action type="boost" value="2" /></item>
+  <item id="correction_fluid" name="Correction Fluid" desc="Your next wrong answer does not stun you"><action type="forgive" value="1" /></item>
+  <item id="picnic" name="Picnic" desc="Heal 15 and absorb the next 15 damage"><action type="heal" value="15" /><action type="shield" value="15" /></item>
+</items>

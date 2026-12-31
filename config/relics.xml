@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Relics last for the whole run. Effect types are listed in README.md.
+     question_sets/<Set>.relics.xml can rename these for one set by using the same id, or add new ones. -->
+<relics>
+  <relic id="second_chance" name="Second Chance" desc="Your first wrong answer each fight does not stun"><effect type="forgive" value="1" /></relic>
+  <relic id="combo_charm" name="Combo Charm" desc="Every 3rd correct answer in a row does double damage"><effect type="streak_multiplier" every="3" value="2" /></relic>
+  <relic id="vampire_fang" name="Vampire Fang" desc="Heal 1 for each correct answer"><effect type="heal" value="1" /></relic>
+  <relic id="iron_shield" name="Iron Shield" desc="Take 10% less damage"><effect type="damage_taken" value="0.9" /></relic>
+  <relic id="quick_recovery" name="Quick Recovery" desc="Wrong answers stun for half as long"><effect type="wrong_stun" value="0.5" /></relic>
+  <relic id="opening_strike" name="Opening Strike" desc="First correct answer each fight does +25 damage"><effect type="first_strike" value="25" /></relic>
+  <relic id="sharpened_quill" name="Sharpened Quill" desc="Every correct answer does +2-5 damage"><effect type="attack_random" min="2" max="5" /></relic>
+  <relic id="hourglass" name="Hourglass" desc="Enemies are stunned until you answer your first question"><effect type="wait_for_answer" /></relic>
+  <relic id="phoenix_feather" name="Phoenix Feather" desc="Once per run, survive a killing blow with 25 health"><effect type="revive" value="25" /></relic>
+
+  <!-- rewards for learning -->
+  <relic id="footnotes" name="Footnotes" desc="+12 damage the first time you ever get a question right"><effect type="new_question_attack" value="12" /></relic>
+  <relic id="red_pen" name="Red Pen" desc="+8 damage on questions you have got wrong before"><effect type="missed_question_attack" value="8" /></relic>
+  <relic id="photographic_memory" name="Photographic Memory" desc="Memory tests give +2 more attack per right answer"><effect type="recall_attack" value="2" /></relic>
+  <relic id="careful_reader" name="Careful Reader" desc="+6 damage if you think for at least 4 seconds"><effect type="patient_attack" value="6" after="4" /></relic>
+  <relic id="quick_thinking" name="Quick Thinking" desc="+6 damage if you answer within 4 seconds"><effect type="quick_attack" value="6" within="4" /></relic>
+  <relic id="highlighter" name="Highlighter" desc="25% chance to remove a wrong answer from a question"><effect type="eliminate" chance="25" /></relic>
+  <relic id="narrow_focus" name="Narrow Focus" desc="10% fewer random questions"><effect type="random_chance" value="-10" /></relic>
+
+  <!-- attack -->
+  <relic id="momentum" name="Momentum" desc="+1 damage for each answer in your streak, up to +10"><effect type="streak_attack" value="1" max="10" /></relic>
+  <relic id="marathon_notes" name="Marathon Notes" desc="Every 5th correct answer in a row does triple damage"><effect type="streak_multiplier" every="5" value="3" /></relic>
+  <relic id="last_stand" name="Last Stand" desc="+30% damage while below half health"><effect type="low_health_damage" value="1.3" /></relic>
+  <relic id="glass_pen" name="Glass Pen" desc="+40% damage, but you take 40% more"><effect type="damage" value="1.4" /><effect type="damage_taken" value="1.4" /></relic>
+  <relic id="heavy_tome" name="Heavy Tome" desc="+30% damage, but wrong answers stun 50% longer"><effect type="damage" value="1.3" /><effect type="wrong_stun" value="1.5" /></relic>
+
+  <!-- defence -->
+  <relic id="thick_textbook" name="Thick Textbook" desc="+25 maximum health"><effect type="health" value="25" /></relic>
+  <relic id="herbal_tea" name="Herbal Tea" desc="Heal 2 for each correct answer"><effect type="heal" value="2" /></relic>
+  <relic id="lucky_bookmark" name="Lucky Bookmark" desc="12% chance to dodge an attack"><effect type="dodge" chance="12" /></relic>
+  <relic id="barbed_cover" name="Barbed Cover" desc="Enemies take 10 damage when they hit you"><effect type="thorns" value="10" /></relic>
+  <relic id="dust_jacket" name="Dust Jacket" desc="Start each fight with a shield that absorbs 15 damage"><effect type="shield" value="15" /></relic>
+  <relic id="steady_nerves" name="Steady Nerves" desc="Wrong answers do not break your streak"><effect type="keep_streak" /></relic>
+
+  <!-- time and items -->
+  <relic id="study_timer" name="Study Timer" desc="Enemies start each fight stunned for 4 more seconds"><effect type="start_stun" value="4" /></relic>
+  <relic id="paperweight" name="Paperweight" desc="Each correct answer stuns the enemy for 0.4 seconds"><effect type="stun" value="0.4" /></relic>
+  <relic id="satchel" name="Satchel" desc="Carry 2 more items"><effect type="item_slots" value="2" /></relic>
+  <relic id="lost_property" name="Lost Property Box" desc="20% more chance to find an item after a fight"><effect type="item_chance" value="20" /></relic>
+</relics>

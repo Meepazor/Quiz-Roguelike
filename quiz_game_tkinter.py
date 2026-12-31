@@ -12,6 +12,9 @@ from functools import lru_cache
 from pathlib import Path
 from tkinter import font as tkfont
 
+from quiz_content import (BOLD_TAG, EFFECTS, Content, bold_runs, cover, describe, gaps, is_mastered, markup, notes_line,
+                          plain, work_out_stats)
+
 HERE = Path(__file__).parent
 LOGS = HERE / "logs"  # progress files, kept out of git
 SAVES = HERE / "saves"  # one unfinished run per user, also kept out of git
@@ -20,26 +23,17 @@ LOG = None  # progress file of the current set and user
 MAX_USERNAME = 20
 
 # ---------- data ----------
-# Sets are question_sets/<Name>.xml, with optional <Name>.enemies.xml and <Name>.relics.xml
-# Sets without their own relics file use General Knowledge.relics.xml
+# Sets are question_sets/<Name>.xml, with optional <Name>.enemies.xml, .relics.xml, .items.xml and .events.xml
+# Everything shared by all sets, including the balance numbers, is in config/ (see config/README.md)
 # Text can use <b>bold</b>, and hints <br/>, written either as tags or escaped (&lt;b&gt;)
-# A relic's <id> picks its effect in the code; <name> and <description> are only displayed
 RANDOM = "TRUE RANDOM"  # mixes categories from every set; unlocked by winning any set
-# health, min attack, max attack, speed per level, for sets without enemies
-STATS = {1: (134,5,8,2.4), 2: (195,6,8,2.8), 3: (254,7,9,3.0), 4: (360,8,10,3.6), 5: (459,8,11,3.8), 6: (648,9,11,4.2)}
-
-def level_stats(level):  # levels past the table carry on its trend, so there is no top level
-    last = max(STATS)
-    if level <= last:
-        return STATS[level]
-    extra, (health, low, high, speed) = level - last, STATS[last]
-    return health + 150 * extra, low + (extra + 1) // 2, high + (extra + 1) // 2, speed + 0.3 * extra
-
-# Hard mode multiplies enemy stats (HARD_INTERVAL is the time between attacks)
-HARD_HEALTH, HARD_DAMAGE, HARD_INTERVAL = 1.25, 1.15, 0.85
-
+SET_EXTRAS = ("enemies", "relics", "items", "events")
+CONTENT = Content(HERE / "config")
+GAME = CONTENT.game
+SKILLS, HARD = GAME["skills"], GAME["hard"]
 # Wildcards: questions borrowed from completed sets
-WILD_CHANCE, WILD_BONUS, WILD_COLOUR = 0.05, 10, "#000000"
+WILD_CHANCE, WILD_BONUS, WILD_COLOUR = (GAME["wildcard"]["chance"] / 100, GAME["wildcard"]["bonus"],
+                                        GAME["wildcard"]["colour"])
 
 def log_path(name):  # "World War II" played by john: progress_world_war_ii_john.txt
     return LOGS / f"progress_{name.lower().replace(' ', '_')}_{USER.lower()}.txt"
@@ -50,13 +44,13 @@ def save_path():
 def combined_path():  # one line per winning run, across all of this user's sets
     return LOGS / f"combined_log_{USER.lower()}.txt"
 
-def combined_row(name, date, hard, wildcards, bosses, no_hints, speedrun=False, run_time=None):
-    return f"{name}\t{date}\tHard: {'on' if hard else 'off'}\tWildcards: {wildcards}\tBosses: {'on' if bosses else 'off'}\tNo Hints: {'on' if no_hints else 'off'}\tSpeedrun: {'on' if speedrun else 'off'}" + (f"\tTime: {run_time}" if run_time else "")
+def combined_row(name, date, hard, wildcards, bosses, no_hints, speedrun=False, run_time=None, extras=""):
+    return f"{name}\t{date}\tHard: {'on' if hard else 'off'}\tWildcards: {wildcards}\tBosses: {'on' if bosses else 'off'}\tNo Hints: {'on' if no_hints else 'off'}\tSpeedrun: {'on' if speedrun else 'off'}" + (f"\tTime: {run_time}" if run_time else "") + extras
 
 def find_sets():
     sets, bad = {}, []
     for f in sorted((HERE / "question_sets").glob("*.xml")):
-        if f.name.endswith((".enemies.xml", ".relics.xml")):
+        if f.stem.rpartition(".")[2] in SET_EXTRAS:
             continue
         try:
             cats = load_categories(f)
@@ -64,11 +58,7 @@ def find_sets():
             for c in cats:
                 c["set"] = f.stem
             ef = f.with_name(f.stem + ".enemies.xml")
-            rf = f.with_name(f.stem + ".relics.xml")
-            if not rf.exists():
-                rf = f.with_name("General Knowledge.relics.xml")
-            sets[f.stem] = (cats, load_enemies(ef) if ef.exists() else [],
-                            load_relics(rf) if rf.exists() else {})
+            sets[f.stem] = (cats, load_enemies(ef) if ef.exists() else [], CONTENT.for_set(f.parent, f.stem))
         except Exception as error:
             print(f"Skipped {f.name}: {error!r}")
             bad.append(f.name)
@@ -81,29 +71,6 @@ def history():  # question text -> [times right, times wrong]
         if part[0] in ("CORRECT", "WRONG"):
             out.setdefault(part[2], [0, 0])[part[0] == "WRONG"] += 1
     return out
-
-def markup(element):
-    """Text of an element, keeping any <b> and <br/> inside it as plain characters."""
-    if element is None:
-        return None
-    out = element.text or ""
-    for child in element:
-        inner = markup(child)
-        out += "<br/>" if child.tag == "br" else f"<b>{inner}</b>" if child.tag == "b" else inner
-        out += child.tail or ""
-    return out
-
-BOLD_TAG = re.compile(r"(</?b>)", re.IGNORECASE)
-
-def bold_runs(text, bold=False):
-    """Split into (text, is it bold) pieces, and whether bold is still on at the end."""
-    runs = []
-    for part in BOLD_TAG.split(text):
-        if BOLD_TAG.fullmatch(part):
-            bold = part[1] != "/"
-        elif part:
-            runs.append((part, bold))
-    return runs, bold
 
 def load_categories(filename):
     cats = []
@@ -152,10 +119,6 @@ def load_enemies(filename):
         out.append(d)
     return out
 
-def load_relics(filename):  # id -> (name, description)
-    return {r.findtext("id"): (markup(r.find("name")), markup(r.find("description")))
-            for r in ET.parse(HERE / filename).getroot().findall("relic")}
-
 def format_time(seconds):
     minutes, tenths = divmod(round(seconds * 10), 600)
     return f"{minutes}:{tenths / 10:04.1f}"
@@ -192,7 +155,7 @@ WHITE, BLACK, GREY, BG = (255,255,255), (20,20,20), (185,185,185), (242,242,238)
 
 WIDTH, HEIGHT = 900, 650  # everything is laid out at this size, then scaled to the window
 FRAME_MS = 30
-LONG_HINT = 12  # hints with more lines than this are folded away in the shop
+LONG_HINT = GAME["notes"]["fold_lines"]  # hints with more lines than this are folded away in the shop
 
 def hex_colour(colour):  # tkinter wants "#rrggbb"
     return colour if isinstance(colour, str) else "#%02x%02x%02x" % colour
@@ -234,6 +197,10 @@ class Game:
         self.hits, self.view, self.scroll = [], self.login, 0
         self.username = ""  # as typed so far
         self.save_problem = ""  # why a saved run could not be opened
+        self.scholar_on, self.challenges_on = None, set()  # picked in the settings
+        self.earned, self.stats = set(), {}  # achievements
+        self.toasts = []  # [message, when it goes away]
+        self.quiz = self.event = None
         self.skips = []  # map spots the debug user can right click
         self.page, self.pages = 0, 1
         self.hard_on, self.hard = set(), False  # set names switched to hard
@@ -371,6 +338,7 @@ class Game:
         global USER
         if self.username:
             USER = self.username
+            self.refresh_progress(announce=False)
             self.go(self.title)
             if save_path().exists():
                 self.load_run()
@@ -426,6 +394,9 @@ class Game:
         problems = [self.save_problem] if self.save_problem else []
         if self.bad:
             problems.append("Could not load: " + ", ".join(self.bad))
+        if CONTENT.problems:
+            more = f" (+{len(CONTENT.problems) - 1} more)" if len(CONTENT.problems) > 1 else ""
+            problems.append(f"Config - {CONTENT.problems[0]}{more}")
         if problems:
             self.text("  |  ".join(problems), 108, 16, (190, 30, 30))
         if save_path().exists():
@@ -436,6 +407,9 @@ class Game:
             self.text(f"Page {self.page + 1} of {pages}", 612, 16)
         if not combined_path().exists():
             self.button((20, 20, 90, 32), "Sync", self.sync, size=16)
+        self.button((14, 616, 110, 26), "Library", self.open_library, (40, 110, 180), 16)
+        self.button((132, 616, 170, 26), f"Achievements {len(self.earned)}/{len(CONTENT.achievements)}",
+                    lambda: self.go(self.achievements), (120, 70, 150), 16)
 
     # --- run settings ---
     def log_lines(self, name):
@@ -466,7 +440,9 @@ class Game:
         self.can_nohints = self.nohints_available(name)
         self.can_speed = self.speedrun_available(name)
         self.can_wild = [n for n in self.sets if n != name and self.completed(n)]
-        if self.can_hard or self.can_boss or self.can_nohints or self.can_wild:
+        self.scholars = [r for r in CONTENT.scholars.values() if self.unlocked(r)]
+        extras = len(self.scholars) > 1 or any(map(self.unlocked, CONTENT.challenges.values()))
+        if self.can_hard or self.can_boss or self.can_nohints or self.can_wild or extras:
             self.go(self.settings)
         else:
             self.choose(name)
@@ -501,9 +477,213 @@ class Game:
             for i, other in enumerate(self.can_wild):
                 self.switch(80 + i % 2 * 400, y + 50 + i // 2 * 40, other, other in self.wild_on,
                             lambda o=other: self.wild_on.symmetric_difference_update({o}), BLACK)
+        scholar = CONTENT.scholars.get(self.scholar_id())
+        if scholar:
+            self.button((180, 512, 260, 40), f"Playing as: {scholar['name']}",
+                        lambda: self.go(self.pick_scholar), (40, 110, 180), 16)
+        if CONTENT.challenges:
+            self.button((460, 512, 260, 40), f"Challenges: {len(self.challenge_ids())} on",
+                        lambda: self.go(self.pick_challenges), (120, 70, 150), 16)
         self.button((230, 570, 200, 48), "Back", lambda: self.go(self.title), (110, 110, 120))
         self.button((470, 570, 200, 48), "Start run", lambda: self.choose(name))
         self.help_button([*self.sets, RANDOM])  # last, so the pop-up covers the switches
+
+    def unlocked(self, record):  # scholars and challenges; the debug user has everything
+        return not record.get("unlock") or record["unlock"] in self.earned or USER.lower() == "debug"
+
+    def scholar_id(self):
+        if self.scholar_on in CONTENT.scholars and self.unlocked(CONTENT.scholars[self.scholar_on]):
+            return self.scholar_on
+        return next((k for k, r in CONTENT.scholars.items() if self.unlocked(r)), None)
+
+    def challenge_ids(self):
+        return [k for k, r in CONTENT.challenges.items() if k in self.challenges_on and self.unlocked(r)]
+
+    def cards(self, records, chosen, action):
+        """A scrolling list of things to pick, with what unlocks the locked ones."""
+        y = 150 - self.scroll
+        for key, record in records.items():
+            open_ = self.unlocked(record)
+            card = Rect(80, y, 780, 56)
+            y += 64
+            if card.bottom <= 140 or card.y >= HEIGHT:
+                continue
+            on = key in chosen
+            self.rect((226, 240, 228) if on else WHITE if open_ else (230, 230, 228), card, radius=8)
+            self.rect((40, 150, 70) if on else GREY, card, 3 if on else 1, radius=8)
+            self.text(record["name"], card.y + 6, 20, BLACK if open_ else (120, 120, 120), 96, 740, False)
+            needs = "" if open_ else "Locked: " + CONTENT.achievements[record["unlock"]]["desc"]
+            self.text(needs or record["desc"], card.y + 31, 16, (90, 90, 90), 96, 750, False)
+            if open_:
+                self.hits.append((card.below(140), lambda k=key: action(k)))
+        self.rect(BG, (0, 0, WIDTH, 140))
+        self.scrollbar(145, 640, y + 10)
+        self.button((350, 88, 200, 40), "Done", lambda: self.go(self.settings))
+
+    def pick_scholar(self):
+        def pick(key):
+            self.scholar_on = key
+        self.cards(CONTENT.scholars, {self.scholar_id()}, pick)
+        self.text("Who will you play as?", 30, 28)
+
+    def pick_challenges(self):
+        self.cards(CONTENT.challenges, self.challenge_ids(), lambda k: self.challenges_on.symmetric_difference_update({k}))
+        self.text("Challenges make a run harder", 30, 28)
+
+    # --- achievements and library ---
+    def refresh_progress(self, announce=True):
+        """Work out this user's achievements from their logs."""
+        logs = {name: self.log_lines(name) for name in [*self.sets, RANDOM]}
+        texts = {name: {q["text"] for c in s[0] for q in c["questions"]} for name, s in self.sets.items()}
+        self.stats = work_out_stats(logs, texts, GAME["mastery"]["right"])
+        earned = {k for k, a in CONTENT.achievements.items() if self.stats[a["stat"]] >= a["at_least"]}
+        if announce:
+            for key in CONTENT.achievements:
+                if key in earned - self.earned:
+                    opens = [r["name"] for r in [*CONTENT.scholars.values(), *CONTENT.challenges.values()]
+                             if r.get("unlock") == key]
+                    self.toast(f"Achievement: {CONTENT.achievements[key]['name']}"
+                               + (f" - unlocked {', '.join(opens)}" if opens else ""))
+        self.earned = earned
+
+    def toast(self, message):
+        start = max([time.monotonic()] + [end for _, end in self.toasts])  # one after another
+        self.toasts.append([message, start + 4])
+
+    def achievements(self):
+        y = 130 - self.scroll
+        for key, a in CONTENT.achievements.items():
+            if 90 < y + 56 and y < HEIGHT:
+                have, done = min(self.stats[a["stat"]], a["at_least"]), key in self.earned
+                self.rect((226, 240, 228) if done else WHITE, (80, y, 780, 50), radius=8)
+                self.text(a["name"], y + 4, 20, x=96, width=560, centre=False)
+                self.text(a["desc"], y + 28, 16, (90, 90, 90), 96, 560, False)
+                self.rect(GREY, (680, y + 30, 160, 8), radius=4)
+                self.rect((40, 150, 70), (680, y + 30, int(160 * have / max(a["at_least"], 1)), 8), radius=4)
+                self.text("Done" if done else f"{have}/{a['at_least']}", y + 8, 16, x=760, width=160)
+            y += 58
+        self.rect(BG, (0, 0, WIDTH, 120))
+        self.scrollbar(125, 640, y + 10)
+        self.text(f"Achievements: {len(self.earned)} of {len(CONTENT.achievements)}", 16, 28)
+        self.button((350, 64, 200, 40), "Back", lambda: self.go(self.title))
+
+    def open_library(self):
+        if len(self.sets) == 1:
+            self.open_book(next(iter(self.sets)))
+        else:
+            self.go(self.library)
+
+    def library(self):  # only needed with more than one set
+        y = 140 - self.scroll
+        for name in self.sets:
+            if 120 < y + 50 and y < HEIGHT:
+                self.button((200, y, 500, 44), name, lambda n=name: self.open_book(n), self.sets[name][0][0]["colour"])
+            y += 54
+        self.rect(BG, (0, 0, WIDTH, 130))
+        self.scrollbar(135, 640, y + 10)
+        self.text("Library", 16, 28)
+        self.button((350, 64, 200, 40), "Back", lambda: self.go(self.title))
+
+    def open_book(self, name):
+        global LOG
+        LOG = log_path(name)
+        self.book, self.history = name, history()
+        self.go(self.contents)
+
+    def mastery(self, category):  # (mastered, all)
+        needed = GAME["mastery"]["right"]
+        counts = [self.history.get(q["text"], (0, 0)) for q in category["questions"]]
+        return sum(is_mastered(r, w, needed) for r, w in counts), len(counts)
+
+    def contents(self):
+        y = 140 - self.scroll
+        for c in sorted(self.sets[self.book][0], key=lambda c: c["level"]):
+            card = Rect(80, y, 780, 50)
+            y += 58
+            if card.bottom <= 130 or card.y >= HEIGHT:
+                continue
+            done, total = self.mastery(c)
+            hover = card.collidepoint(self.mouse) and self.mouse[1] >= 130
+            self.rect((226, 232, 244) if hover else WHITE, card, radius=8)
+            self.rect(c["colour"], (88, card.y + 8, 8, 34))
+            self.text(f"Level {c['level']}: {c['id']}", card.y + 14, 20, x=110, width=520, centre=False)
+            self.rect(GREY, (660, card.y + 32, 180, 8), radius=4)
+            self.rect((40, 150, 70), (660, card.y + 32, 180 * done // max(total, 1), 8), radius=4)
+            self.text(f"{done}/{total} mastered", card.y + 10, 16, x=750, width=180)
+            self.hits.append((card.below(130), lambda c=c: self.open_page(c)))
+        self.rect(BG, (0, 0, WIDTH, 130))
+        self.scrollbar(135, 640, y + 10)
+        self.text(self.book, 16, 28)
+        self.button((350, 64, 200, 40), "Back", lambda: self.go(self.library if len(self.sets) > 1 else self.title))
+
+    def open_page(self, category):
+        self.page_cat = category
+        self.go(self.library_page)
+
+    def library_page(self):
+        c = self.page_cat
+        y = self.text(c["text"], 165 - self.scroll, 20, x=40, width=830, centre=False)
+        self.rect(BG, (0, 0, WIDTH, 155))
+        self.scrollbar(160, 640, y + 10)
+        self.rect(c["colour"], (0, 45, 900, 50))
+        self.text(c["id"], 54, 28, WHITE)
+        self.button((230, 106, 200, 40), "Back", lambda: self.go(self.contents), (110, 110, 120))
+        self.button((470, 106, 200, 40), "Practise", self.practise)
+
+    def practise(self):
+        c = self.page_cat
+        items = gaps(c, self.sets[self.book][0], GAME["recall"]["practice"])
+        if not items:
+            self.toast("These notes are too short to practise with")
+            return
+        def done(right, total):
+            self.toast(f"{right} out of {total}")
+            self.go(self.library_page)
+        self.start_quiz(items, done)
+
+    # --- gap questions from the notes ---
+    def start_quiz(self, items, done):
+        """Ask the gap questions in items, then call done(right, total)."""
+        self.quiz = {"items": items, "at": 0, "right": 0, "picked": None, "done": done}
+        self.go(self.quiz_view)
+
+    def quiz_pick(self, i):
+        quiz = self.quiz
+        item = quiz["items"][quiz["at"]]
+        if quiz["picked"] is None and i < len(item["options"]):
+            quiz["picked"] = item["options"][i]
+            quiz["right"] += quiz["picked"] == item["answer"]
+
+    def quiz_next(self):
+        quiz = self.quiz
+        if quiz["picked"] is None:
+            return
+        quiz["at"], quiz["picked"] = quiz["at"] + 1, None
+        if quiz["at"] == len(quiz["items"]):
+            self.quiz = None
+            log(f"RECALL\t{quiz['items'][-1]['cat']['id']}\t{quiz['right']}/{len(quiz['items'])}")
+            self.refresh_progress()
+            quiz["done"](quiz["right"], len(quiz["items"]))
+
+    def quiz_view(self):
+        quiz = self.quiz
+        item, picked = quiz["items"][quiz["at"]], quiz["picked"]
+        self.rect(item["cat"]["colour"], (0, 30, 900, 60))
+        self.text(f"From the notes: {item['cat']['id']}", 44, 28, WHITE)
+        self.text(f"Fill the gap: {quiz['at'] + 1} of {len(quiz['items'])}  |  Right so far: {quiz['right']}", 110, 16)
+        lines = item["gap"] if picked is None else item["full"]
+        size = 28 if len(self.wrap(lines, 28, 800)) <= 4 else 20 if len(self.wrap(lines, 20, 820)) <= 6 else 16
+        self.text(lines, 155, size, width=800)
+        for i, option in enumerate(item["options"]):
+            colour = (60, 70, 90)
+            if picked is not None:
+                colour = ((40, 150, 70) if option == item["answer"] else (190, 50, 50) if option == picked else GREY)
+            self.button((150, 330 + i * 66, 600, 56), option, lambda i=i: self.quiz_pick(i), colour)
+        if picked is not None:
+            good = picked == item["answer"]
+            self.text("Right!" if good else "Not quite - read the line above once more.", 536, 20,
+                      (20, 130, 40) if good else (190, 30, 30))
+            self.button((350, 572, 200, 46), "Continue", self.quiz_next)
 
     def toggle_nohints(self):
         self.nohints_on = not self.nohints_on
@@ -559,7 +739,7 @@ class Game:
     def sync(self):
         """Build the combined log from the per-set logs."""
         boss_names = {e["name"] for _, enemies, _ in self.sets.values()
-                      for e in enemies if e["category"] == "Boss"}
+                      for e in enemies if e["category"] == "Boss"} | {b["name"] for b in CONTENT.bosses}
         rows = []
         for name in [*self.sets, RANDOM]:
             path = log_path(name)
@@ -636,20 +816,30 @@ class Game:
             cats += random.sample(pool, min(usual + 1, len(pool)))
         return cats, *self.random_extras(cats)
 
-    def random_extras(self, cats):  # enemies and relics for a mix of categories
+    def random_extras(self, cats):  # enemies and shared content for a mix of categories
         enemies = [e for c in cats for e in self.sets[c["set"]][1] if e["category"] == c["id"]]
         for level in sorted({c["level"] for c in cats}):
             bosses = [[e for e in s[1] if e["category"] == "Boss" and e["level"] == level]
                       for s in self.sets.values()]
             enemies += next((b for b in bosses if b), [])  # from the first set with one at this level
-        relics = [s[2] for n, s in sorted(self.sets.items(), key=lambda i: i[0] != "General Knowledge") if s[2]]
-        return enemies, relics[0] if relics else {}
+        return enemies, {"relics": CONTENT.relics, "items": CONTENT.items, "events": CONTENT.events}
 
     def choose(self, name):
         self.set_up(name, self.random_set() if name == RANDOM else self.sets[name], name in self.hard_on,
                     self.bosses_on and self.bosses_unlocked(), self.nohints_on and self.nohints_available(name),
                     self.speed_on and self.speedrun_available(name), self.wild_on - {name})
         self.run_saved = False  # whether the save file belongs to this run
+        self.scholar, self.challenges = self.scholar_id(), self.challenge_ids()
+        scholar = CONTENT.scholars.get(self.scholar, {})
+        for item in filter(None, scholar.get("item", "").split(",")):
+            self.gain_item(None if item == "random" else item)
+        if scholar.get("relic"):
+            self.gain_relic(scholar["relic"])
+        elite = [k for k, t in CONTENT.traits.items() if t.get("elite") == "yes"]
+        first = min(c["level"] for c in self.cats)
+        chance = GAME["elites"]["chance"] + self.plus("elite_chance")
+        self.elites = {c: random.choice(elite) for c in self.cats
+                       if elite and c["level"] > first and random.random() * 100 < chance}
         log(f"RUN STARTED\t{datetime.now():%Y-%m-%d %H:%M}")
         self.go(self.map)
 
@@ -658,7 +848,8 @@ class Game:
         global LOG
         LOG = log_path(name)
         self.set_name = name
-        cats, self.enemies, self.relic_info = content
+        cats, self.enemies, extras = content
+        self.relic_info, self.item_info, self.event_info = extras["relics"], extras["items"], extras["events"]
         self.hard, self.bosses, self.no_hints, self.speedrun = hard, bosses, no_hints, speedrun
         self.cats = for_difficulty(cats, hard)
         self.wild_used = wild
@@ -674,8 +865,64 @@ class Game:
         self.opened = set()
         self.relics = set()
         self.revived = self.skipped = False
-        self.boss = self.offer = None
+        self.boss = self.offer = self.item_offer = self.scholar = None
+        self.items, self.challenges = [], []
+        self.boons = []  # from events and memory tests: name, effects, fights left (0 = whole run)
+        self.elites = {}  # category -> trait id
+        self.seen_events = set()
+        self.recall_result = ""
+        self.gains = []  # what the last win earned
         self.points = self.atk = self.hp_up = self.rand_up = self.init_up = 0
+
+    # --- effects: everything that changes the rules for you, whichever file it came from ---
+    def own(self, kind):
+        """Every effect of one type that you have."""
+        sources = [self.relic_info[r]["effects"] for r in self.relics]
+        sources += [CONTENT.challenges[c]["effects"] for c in self.challenges] + [b["effects"] for b in self.boons]
+        if self.scholar:
+            sources.append(CONTENT.scholars[self.scholar]["effects"])
+        return [e for effects in sources for e in effects if e["type"] == kind]
+
+    def plus(self, kind):
+        return sum(e["value"] for e in self.own(kind))
+
+    def times(self, kind):
+        return math.prod(e["value"] for e in self.own(kind))
+
+    def foe(self, kind):
+        """The same for the enemy's traits."""
+        return [e for t in self.traits for e in t["effects"] if e["type"] == kind]
+
+    def foe_times(self, kind):
+        return math.prod(e["value"] for e in self.foe(kind))
+
+    # --- rewards ---
+    def slots(self):
+        return max(0, GAME["player"]["item_slots"] + self.plus("item_slots"))
+
+    def random_item(self):
+        hints = not (self.no_hints or self.speedrun)
+        pool = [k for k, r in self.item_info.items() if hints or r.get("hint") != "yes"]
+        return random.choices(pool, [float(self.item_info[k].get("weight", 1)) for k in pool])[0] if pool else None
+
+    def gain_item(self, item=None):  # returns what to tell the player
+        item = item or self.random_item()
+        if item is None or self.slots() == 0:
+            return ""
+        name = self.item_info[item]["name"]
+        if len(self.items) >= self.slots():
+            return f"no room for {name}"
+        self.items.append(item)
+        return f"item: {name}"
+
+    def gain_relic(self, relic="random"):
+        left = [r for r in self.relic_info if r not in self.relics]
+        if relic == "random" or relic in self.relics:
+            relic = random.choice(left) if left else None
+        if relic is None:
+            return ""
+        self.relics.add(relic)
+        return "relic: {name} ({desc})".format(**self.relic_info[relic])
 
     # --- saved runs (only made in the shop) ---
     COUNTS = ("points", "atk", "hp_up", "rand_up", "init_up")
@@ -690,8 +937,21 @@ class Game:
             root.set(key, "yes" if getattr(self, key) else "no")
         if self.boss:
             root.set("boss", self.boss["name"])
-        if self.offer:
-            root.set("offer", self.offer)
+        for key in ("offer", "item_offer", "scholar"):
+            if getattr(self, key):
+                root.set(key, getattr(self, key))
+        for item in self.items:
+            ET.SubElement(root, "item", id=item)
+        for challenge in self.challenges:
+            ET.SubElement(root, "challenge", id=challenge)
+        for event in sorted(self.seen_events):
+            ET.SubElement(root, "event", id=event)
+        for c, trait in self.elites.items():
+            ET.SubElement(root, "elite", set=c["set"], id=c["id"], trait=trait)
+        for boon in self.boons:
+            element = ET.SubElement(root, "boon", name=boon["name"], fights=str(boon["fights"]))
+            for effect in boon["effects"]:
+                ET.SubElement(element, "effect", {k: str(v) for k, v in effect.items()})
         for name in sorted(self.wild_used):
             ET.SubElement(root, "wildcard", set=name)
         for relic in sorted(self.relics):
@@ -758,12 +1018,26 @@ class Game:
             take([q for c in self.visited for q in c["questions"]], self.selected, lambda q: (
                 q["cat"]["set"], q["cat"]["id"], q["text"]) == (e.get("set"), e.get("category"), e.text))
         self.relics = {e.get("id") for e in root.findall("relic")}
-        self.offer = root.get("offer")
-        if not self.relic_info.keys() >= self.relics | ({self.offer} if self.offer else set()):
-            raise ValueError("a relic in the save no longer exists")
+        self.offer, self.item_offer, self.scholar = root.get("offer"), root.get("item_offer"), root.get("scholar")
+        self.items = [e.get("id") for e in root.findall("item")]
+        self.challenges = [e.get("id") for e in root.findall("challenge")]
+        self.seen_events = {e.get("id") for e in root.findall("event")}
+        self.boons = [{"name": b.get("name"), "fights": int(b.get("fights")), "effects": CONTENT.effects(b, EFFECTS)}
+                      for b in root.findall("boon")]
+        for e in root.findall("elite"):
+            spot = []
+            take([c for c in self.cats if c not in self.elites], spot, category(e))
+            self.elites[spot[0]] = e.get("trait")
+        for known, used in ((self.relic_info, [*self.relics, self.offer]), (self.item_info, [*self.items, self.item_offer]),
+                            (CONTENT.challenges, self.challenges), (CONTENT.scholars, [self.scholar]),
+                            (CONTENT.traits, self.elites.values())):
+            gone = {u for u in used if u and u not in known}
+            if gone:
+                raise ValueError(f"{', '.join(gone)} no longer exists")
         if root.get("boss"):
-            self.boss = next(e for e in self.enemies if e["category"] == "Boss"
-                             and (e["name"], e["level"]) == (root.get("boss"), self.cat["level"]))
+            level = self.cat["level"]
+            self.boss = next(e for e in self.enemies + [CONTENT.make_enemy(b, level, "Boss") for b in CONTENT.bosses]
+                             if (e["category"], e["name"], e["level"]) == ("Boss", root.get("boss"), level))
         self.saved_state, self.run_saved = self.snapshot(), True
         self.go(self.shop)
 
@@ -791,12 +1065,17 @@ class Game:
                 open_ = lv == level and c not in self.visited
                 self.circle(c["colour"], (x, y), size)
                 self.circle(BLACK, (x, y), size, max(2, size // 7) if open_ else 1)
+                elite = c in self.elites and c not in self.visited
+                if elite:  # a gold ring and a mark
+                    self.circle((230, 170, 30), (x, y), size + 5, 4)
+                    self.text("!", y - 14, 28, WHITE, x)
                 if c in self.visited:
                     k = size / 35
                     self.lines(WHITE, [(x-15*k, y), (x-4*k, y+12*k), (x+17*k, y-13*k)], 6 * k)
                 r = Rect(x - size, y - size, 2 * size, 2 * size)
                 if r.collidepoint(self.mouse):
-                    self.text(c["id"], 60)
+                    trait = CONTENT.traits[self.elites[c]] if elite else None
+                    self.text(c["id"] + (f"  -  ELITE, {trait['name']}: {trait['desc']}" if elite else ""), 60)
                 if open_:
                     self.hits.append((r, lambda c=c: self.enter(c)))
                     if USER.lower() == "debug":
@@ -808,18 +1087,32 @@ class Game:
     def enter(self, cat):
         self.cat = cat
         self.visited.append(cat)
-        last = all(c in self.visited for c in self.cats if c["level"] == cat["level"])
-        bosses = [e for e in self.enemies if e["category"] == "Boss" and e["level"] == cat["level"]]
-        self.boss = random.choice(bosses) if self.bosses and last and bosses else None
+        self.recall_result = ""
+        level = cat["level"]
+        last = all(c in self.visited for c in self.cats if c["level"] == level)
+        self.boss = None
+        if self.bosses and last:
+            bosses = ([e for e in self.enemies if e["category"] == "Boss" and e["level"] == level]
+                      or [CONTENT.make_enemy(b, level, "Boss") for b in CONTENT.bosses if b["from"] <= level])
+            self.boss = random.choice(bosses) if bosses else None
         if self.speedrun:
             self.pick_newest()
             self.start_fight()
-        elif not self.no_hints or self.boss:  # the boss warning is still worth showing
+        elif not self.no_hints or self.warning():  # the warning is still worth showing
             self.go(self.info)
         elif len(self.visited) == 1:
             self.first_fight()
         else:
             self.open_shop()
+
+    def elite(self):  # the trait of the elite about to be fought; a boss takes its place
+        return None if self.boss else CONTENT.traits.get(self.elites.get(self.cat))
+
+    def warning(self):
+        if self.boss:
+            return f"BOSS FIGHT: {self.boss['name']} - {self.boss.get('desc', '')}"
+        elite = self.elite()
+        return f"ELITE ENEMY: {elite['name']} - {elite['desc']}" if elite else ""
 
     def skip(self, cat):
         """Debug user only: count a category as won without fighting, then open the shop."""
@@ -830,18 +1123,93 @@ class Game:
         self.enemy, self.missed = {"name": "debug skip"}, {}
         self.win()
         if len(self.visited) < len(self.cats) and not self.speedrun:  # speedruns have no shops
+            self.gains = []
             self.skipped = True
             self.open_shop()
 
     def leave_skipped(self):
         self.skipped = False
-        self.go(self.map)
+        self.next_stop()
+
+    # --- events ---
+    def next_stop(self):
+        """After a win: sometimes an event, then the map."""
+        left = [k for k in self.event_info if k not in self.seen_events]
+        if left and not self.speedrun and random.random() * 100 < GAME["events"]["chance"]:
+            self.start_event(random.choice(left))
+        else:
+            self.go(self.map)
+
+    def start_event(self, key):
+        self.seen_events.add(key)
+        self.event, self.event_result = self.event_info[key], None
+        self.event_topic = self.cat["id"]
+        pool = gaps(self.cat, self.visited, 6)  # mostly the topic just finished, then earlier ones
+        for c in random.sample(self.visited, len(self.visited)):
+            if c is not self.cat:
+                pool += gaps(c, self.visited, 1)
+        self.event_gaps = pool
+        self.go(self.event_view)
+
+    def pick_choice(self, i):
+        if self.event_result is not None or i >= len(self.event["choices"]):
+            return
+        choice = self.event["choices"][i]
+        if not self.can_choose(choice):
+            return
+        self.points -= choice["cost"]
+        log(f"EVENT\t{self.event['id']}")
+        if not choice["test"]:
+            self.settle(choice, None)
+            return
+        def done(right, total):
+            self.go(self.event_view)
+            self.settle(choice, "right" if right == total else "wrong")
+        self.start_quiz(random.sample(self.event_gaps, choice["test"]), done)
+
+    def can_choose(self, choice):
+        return self.points >= choice["cost"] and len(self.event_gaps) >= choice["test"]
+
+    def settle(self, choice, on):
+        options = [o for o in choice["outcomes"] if o["on"] == on]
+        outcome = random.choices(options, [o["chance"] for o in options])[0]
+        gains = []
+        if outcome["lose_item"] and self.items:
+            gains.append("lost item: " + self.item_info[self.items.pop(random.randrange(len(self.items)))]["name"])
+        if outcome["points"]:
+            before, self.points = self.points, max(0, self.points + outcome["points"])
+            gains.append(f"{self.points - before:+} skill point(s)")
+        gains += [self.gain_relic() for _ in range(outcome["relics"])]
+        gains += [self.gain_item(outcome["item"]) for _ in range(outcome["items"])]
+        if outcome["effects"]:
+            self.boons.append({"name": self.event["name"], "effects": outcome["effects"], "fights": outcome["fights"]})
+            lasts = f"next {outcome['fights']} fight(s)" if outcome["fights"] else "rest of the run"
+            gains.append(f"{', '.join(map(describe, outcome['effects']))} ({lasts})")
+        self.event_result = outcome["text"], [g for g in gains if g]
+        self.refresh_progress()
+
+    def event_view(self):
+        self.rect((120, 70, 150), (0, 30, 900, 60))
+        self.text(self.event["name"], 44, 28, WHITE)
+        self.text(self.event["text"].replace("{topic}", self.event_topic), 130, 20, width=760)
+        if self.event_result is None:
+            for i, choice in enumerate(self.event["choices"]):
+                price = f"  ({choice['cost']} of your {self.points} skill points)" if choice["cost"] else ""
+                self.button((150, 280 + i * 70, 600, 58), choice["label"] + price, lambda i=i: self.pick_choice(i),
+                            on=self.can_choose(choice))
+        else:
+            text, gains = self.event_result
+            y = self.text(text, 290, 20, width=760) + 20
+            for gain in gains:
+                y = self.text(gain[0].upper() + gain[1:], y, 20, (20, 130, 40), width=760)
+            self.button((350, 540, 200, 50), "Back to map", lambda: self.go(self.map))
 
     def info(self):
         hint = "No Hints" if self.no_hints else self.cat["text"]
         fits = 140 + 26 * len(self.wrap(hint, 20, 840)) <= 440
         button_y = 500 if fits else 590
-        bottom = button_y - (60 if self.boss else 10)
+        warning = self.warning()
+        bottom = button_y - (60 if warning else 10)
         if fits:
             self.text(hint, 140)
         else:  # scrolls between the title bar and the button, which are drawn over it
@@ -851,12 +1219,33 @@ class Game:
             self.scrollbar(100, bottom, y)
         self.rect(self.cat["colour"], (0, 30, 900, 60))
         self.text(self.cat["id"], 44, 28, WHITE)
-        if self.boss:
-            self.text(f"BOSS FIGHT: {self.boss['name']} - {self.boss['desc']}", button_y - 50, 20, (120, 70, 150))
+        if warning:
+            self.text(warning, button_y - 50, 20, (120, 70, 150) if self.boss else (190, 120, 10))
+        if self.recall_result:
+            self.text(self.recall_result, button_y + 4, 16, (20, 130, 40), x=180, width=300)
+        elif not self.no_hints and GAME["recall"]["questions"]:
+            self.button((60, button_y, 240, 50), "Test your memory", self.recall, (40, 110, 180))
         if len(self.visited) == 1:  # no shop on the first level
             self.button((350, button_y, 200, 50), "Fight!", self.first_fight)
         else:
             self.button((350, button_y, 200, 50), "Go to shop", self.open_shop)
+
+    def recall(self):
+        """Gap questions from the notes just read, for a bonus in the coming fight."""
+        items = gaps(self.cat, self.cats, GAME["recall"]["questions"])
+        if not items:
+            self.recall_result = "These notes are too short for a test"
+            return
+        def done(right, total):
+            bonus = right * (GAME["recall"]["attack"] + self.plus("recall_attack"))
+            self.recall_result = f"{right} of {total} right"
+            if bonus:
+                self.boons.append({"name": "Memory test", "fights": 1, "effects": [{"type": "attack", "value": bonus}]})
+                self.recall_result += f": +{bonus} damage next fight"
+            if right == total == GAME["recall"]["questions"] and GAME["recall"]["item"]:
+                self.recall_result += ", " + (self.gain_item() or "well done")
+            self.go(self.info)
+        self.start_quiz(items, done)
 
     def first_fight(self):
         self.selected = list(self.cat["questions"])
@@ -865,6 +1254,7 @@ class Game:
     def open_shop(self):
         left = [r for r in self.relic_info if r not in self.relics]
         self.offer = random.choice(left) if left else None
+        self.item_offer = self.random_item() if self.slots() else None
         self.saved_state = None  # what the save file holds, once saved from this shop
         self.go(self.shop)
 
@@ -872,6 +1262,12 @@ class Game:
         self.relics.add(self.offer)
         self.offer = None
         self.points -= 1
+
+    def buy_item(self):
+        self.gain_item(self.item_offer)
+        self.item_offer = None
+        self.points -= GAME["items"]["price"]
+        self.confirm = False
 
     def upgrade(self, attr):
         setattr(self, attr, getattr(self, attr) + 1)
@@ -885,9 +1281,9 @@ class Game:
             self.selected.append(q)
 
     def question_limit(self):
-        # up to 3x (hard: 4x) the normal question count of the first category played
+        # up to 3x (hard: 4x, both set in game.xml) the normal question count of the first category played
         base = sum(not q["hard"] for q in self.visited[0]["questions"])
-        return min((4 if self.hard else 3) * base, sum(len(c["questions"]) for c in self.visited))
+        return min(int(GAME["questions"]["pool_hard" if self.hard else "pool"] * base) or 1, sum(len(c["questions"]) for c in self.visited))
 
     def pick_newest(self):
         """Select the last questions in unlock order, replacing the current choice."""
@@ -941,19 +1337,25 @@ class Game:
         self.rect(BG, (0, 0, 900, top))
         self.scrollbar(top + 5, 640, y)
         self.text(f"Shop: {self.points} skill point(s)", 10, 28)
-        skills = [("atk", f"Attack +3 (now {self.atk * 3})"),
-                  ("hp_up", f"Health +15 (now {100 + self.hp_up * 15})"),
-                  ("rand_up", f"Random -5% (now {20 - self.rand_up * 5}%)"),
-                  ("init_up", f"Initiative +1s (now {self.init_up}s)")]
+        chance = GAME["questions"]["random_chance"]
+        skills = [("atk", f"Attack +{SKILLS['attack']} (now {self.atk * SKILLS['attack']})"),
+                  ("hp_up", f"Health +{SKILLS['health']} (now {self.base_health()})"),
+                  ("rand_up", f"Random -{SKILLS['random']}% (now {max(chance - self.rand_up * SKILLS['random'], 0)}%)"),
+                  ("init_up", f"Initiative +{SKILLS['initiative']}s (now {self.init_up * SKILLS['initiative']}s)")]
         for i, (attr, label) in enumerate(skills):
-            on = self.points > 0 and not (attr == "rand_up" and self.rand_up >= 4)
+            on = self.points > 0 and not (attr == "rand_up" and self.rand_up * SKILLS["random"] >= chance)
             self.button((20 + i * 218, 50, 206, 44), label, lambda a=attr: self.upgrade(a), size=16, on=on)
-        self.text(f"Selected {len(self.selected)}/{self.need}  (scroll for more)" + (f"  |  BOSS: {self.boss['desc']}" if self.boss else ""), 142,
-                  16 if self.boss else 20)
-        relic = ("Relic - {}: {}".format(*self.relic_info[self.offer]) if self.offer
+        self.text(f"Selected {len(self.selected)}/{self.need}  (scroll for more)" + (f"  |  {self.warning()}" if self.warning() else ""), 142,
+                  16 if self.warning() else 20)
+        relic = ("Relic - {name}: {desc}".format(**self.relic_info[self.offer]) if self.offer
                  else "No relic on offer")
-        self.button((60, 100, 780, 36), relic, self.buy, (120, 70, 150), 16,
+        self.button((20, 100, 612, 36), relic, self.buy, (120, 70, 150), 16,
                     on=self.points > 0 and self.offer is not None)
+        item, price = self.item_info.get(self.item_offer), GAME["items"]["price"]
+        full = len(self.items) >= self.slots()
+        self.button((640, 100, 240, 36), f"Item - {item['name']}" + (" (bag full)" if full else "") if item
+                    else "No item on offer", self.buy_item, (170, 100, 40), 16,
+                    on=item is not None and self.points >= price and not full)
         auto = Rect(244, 168, 48, 40)
         self.button((auto.x, auto.y, auto.w, auto.h), "AUTO", self.pick_newest, size=16)
         if self.skipped:  # debug: this category is already done
@@ -966,42 +1368,81 @@ class Game:
                     self.save_run, (40, 150, 70), 16)
         self.button((716, 168, 100, 40), "Main menu", lambda: self.go(self.title), (110, 110, 120), 16, on=saved)
         if auto.collidepoint(self.mouse):  # drawn last so it sits on top
-            tip = f"Selects the {self.need} newest questions you have unlocked, replacing your current picks."
-            box = Rect(150, 214, 320, 16 + 22 * len(self.wrap(tip, 16, 300)))
-            self.rect(WHITE, box, radius=8)
-            self.rect((60, 70, 90), box, 2, radius=8)
-            self.text(tip, box.y + 10, 16, BLACK, 160, 300, False)
+            self.tip(150, 214, f"Selects the {self.need} newest questions you have unlocked, replacing your current picks.")
+        if item and Rect(640, 100, 240, 36).collidepoint(self.mouse):
+            self.tip(560, 140, f"{item['desc']}. Costs {price} skill point(s). You carry {len(self.items)} of {self.slots()} items.")
+
+    def tip(self, x, y, text, width=320, up=False):  # a small box of text; up: y is its bottom edge
+        height = 16 + 22 * len(self.wrap(text, 16, width - 20))
+        box = Rect(x, y - height if up else y, width, height)
+        self.rect(WHITE, box, radius=8)
+        self.rect((60, 70, 90), box, 2, radius=8)
+        self.text(text, box.y + 10, 16, BLACK, x + 10, width - 20, False)
+
+    def base_health(self):
+        return max(1, GAME["player"]["health"] + self.hp_up * SKILLS["health"] + self.plus("health"))
+
+    def pack(self):
+        """Top left corner of the map, shop and fight: hover for everything you have."""
+        chip = Rect(14, 10, 110, 26)
+        self.rect((120, 70, 150), chip, radius=8)
+        self.text(f"Relics: {len(self.relics)}", 14, 16, WHITE, chip.centerx)
+        if not chip.collidepoint(self.mouse):
+            return
+        rows = []
+        if self.scholar:
+            rows.append("<b>{name}</b> - {desc}".format(**CONTENT.scholars[self.scholar]))
+        rows += ["<b>{name}</b> - {desc}".format(**self.relic_info[r])
+                 for r in sorted(self.relics, key=lambda r: self.relic_info[r]["name"])]
+        for boon in self.boons:
+            lasts = f"{boon['fights']} fight(s) left" if boon["fights"] else "whole run"
+            rows.append(f"<b>{boon['name']}</b> - {', '.join(map(describe, boon['effects']))} ({lasts})")
+        rows += ["<b>Challenge: {name}</b> - {desc}".format(**CONTENT.challenges[c]) for c in self.challenges]
+        if self.items:
+            rows.append("<b>Items</b> - " + ", ".join(self.item_info[i]["name"] for i in self.items))
+        text = "\n".join(rows) or "Nothing yet. Relics come from the shop, elites and events."
+        self.tip(14, 40, text, 700)
 
     # --- fight ---
     def start_fight(self):
         level = self.cat["level"]
         pool = [e for e in self.enemies if e["level"] == level and e["category"] != "Boss"]
         if not pool:
-            hp, lo, hi, speed = level_stats(level)
-            pool = [dict(name=n, category="", health=hp, minAttack=lo, maxAttack=hi, speed=speed)
-                    for n in ("Pop Quiz Goblin", "Exam Ogre", "Trivia Troll")]
-        self.enemy = dict(self.boss or random.choice(pool))  # copy, so hard mode never alters the set
+            usual = {"name": "Pop Quiz", "health": 1, "damage": 1, "interval": 1, "power": None}
+            pool = [CONTENT.make_enemy(e, level) for e in CONTENT.enemies if e["from"] <= level] or [
+                CONTENT.make_enemy(usual, level)]
+        self.enemy = dict(self.boss or random.choice(pool))  # copy, so nothing here alters the set
+        self.traits = [CONTENT.traits[t] for t in (self.enemy.get("power"), self.elites.get(self.cat) if self.elite() else None)
+                       if t in CONTENT.traits]
+        health = self.foe_times("health") * self.times("enemy_health")
+        self.enemy["speed"] *= self.foe_times("interval") * self.times("enemy_interval")
         if self.hard:
-            self.enemy["health"] = round(self.enemy["health"] * HARD_HEALTH)
-            self.enemy["speed"] *= HARD_INTERVAL
-        self.max_hp = self.hp = 100 + self.hp_up * 15
+            health *= HARD["health"]
+            self.enemy["speed"] *= HARD["interval"]
+        self.enemy["health"] = round(self.enemy["health"] * health)
+        self.max_hp = self.hp = self.base_health()
         self.foe_hp = self.enemy["health"]
         self.bonus_atk = self.streak = self.shake = 0
-        self.foe_stun, self.my_stun, self.charge = float(self.init_up), 0.0, 0.0
-        self.frozen = "hourglass" in self.relics  # enemy waits for your first answer
-        self.power, self.attacks = self.enemy.get("power"), 0
-        self.rage = 0.75 if self.power == "enrage" else 1
-        if self.power == "immune":
+        self.foe_stun = float(self.init_up * SKILLS["initiative"] + self.plus("start_stun"))
+        self.my_stun = self.charge = 0.0
+        self.frozen = bool(self.own("wait_for_answer"))  # enemy waits for your first answer
+        self.attacks, self.dodges = 0, sum(e["value"] for e in self.foe("ignore_hits"))
+        self.rage = math.prod(e["start"] for e in self.foe("rage"))
+        if self.foe("stun_immune"):
             self.foe_stun, self.frozen = 0.0, False
         self.correct, self.missed, self.floats, self.q = set(), {}, [], None
-        self.spared, self.struck = False, False
+        self.shield, self.forgiven, self.boost = self.plus("shield"), self.plus("forgive"), 1
+        self.regrown = self.reshuffled = 0.0
+        self.struck = False
         self.feed, self.feed_colour = "Fight!", BLACK
         self.next_question()
         self.go(self.fight)
 
     def next_question(self):
         unlocked = [q for c in self.visited for q in c["questions"]]
-        chance = 0.20 - 0.05 * self.rand_up
+        self.clue, self.asked = "", 0.0  # a line of the notes to show, and how long the question has been up
+        chance = max(0, GAME["questions"]["random_chance"] - self.rand_up * SKILLS["random"]
+                     + self.plus("random_chance")) / 100
         roll = random.random()
         wild = WILD_CHANCE if self.wild else 0  # fixed, comes out of the non-random share
         if roll < chance:
@@ -1012,15 +1453,30 @@ class Game:
             pool = [q for q in self.selected if q["text"] not in self.correct]
         else:
             pool = self.selected
+        if self.foe("own_category"):
+            pool = self.cat["questions"]
+        elif self.foe("asks_missed"):
+            pool = unlocked
         # never the same question twice in a row (unless there is only one)
         pool = ([q for q in pool if q is not self.q]
                 or [q for q in self.selected if q is not self.q] or self.selected)
         weights = []
-        for q in pool:  # often-missed questions are up to 3x as likely
+        extra = GAME["questions"]["missed_weight"] + sum(e["value"] for e in self.foe("asks_missed"))
+        for q in pool:  # often-missed questions are up to 3x as likely (missed_weight in game.xml)
             right, wrong = self.history.get(q["text"], (0, 0))
-            weights.append(1 + 2 * wrong / max(right + wrong, 1))
+            weights.append(1 + extra * wrong / max(right + wrong, 1))
         self.q = random.choices(pool, weights)[0]
         self.options = random.sample(self.q["answers"], len(self.q["answers"]))
+        for e in self.own("eliminate"):
+            if random.random() * 100 < e["chance"]:
+                self.remove_wrong()
+
+    def remove_wrong(self):  # always leaves something to choose between
+        wrong = [o for o in self.options if o != self.q["answers"][0]]
+        if len(wrong) > 1:
+            self.options.remove(random.choice(wrong))
+            return True
+        return False
 
     def record(self, q, right):
         self.history.setdefault(q["text"], [0, 0])[not right] += 1
@@ -1032,52 +1488,157 @@ class Game:
     def answer(self, i):
         if self.view != self.fight or self.my_stun > 0 or i >= len(self.options):
             return
-        q, right = self.q, self.q["answers"][0]
+        if self.options[i] == self.q["answers"][0]:
+            self.answer_right()
+        else:
+            self.answer_wrong()
+
+    def answer_wrong(self):
+        q = self.q
         self.frozen = False
-        if self.options[i] != right:
-            self.record(q, False)
-            self.missed[q["text"]] = q
+        self.record(q, False)
+        self.missed[q["text"]] = q
+        if not self.own("keep_streak"):
             self.streak = 0
-            if self.power == "enrage":
-                self.rage *= 2
-            self.feed, self.feed_colour = f"Wrong! The answer is: {right}", (190, 30, 30)
-            if "second_chance" in self.relics and not self.spared:
-                self.spared = True
-                self.next_question()
-            else:
-                self.my_stun = 2.5 if "quick_recovery" in self.relics else 5.0
-            return
+        self.rage *= math.prod(e["multiply"] for e in self.foe("rage"))
+        for e in self.foe("heal_on_wrong"):
+            self.heal_foe(e["value"])
+        self.feed, self.feed_colour = f"Wrong! The answer is: {q['answers'][0]}", (190, 30, 30)
+        if self.forgiven > 0:
+            self.forgiven -= 1
+            self.next_question()
+        else:
+            self.my_stun = GAME["player"]["wrong_stun"] * self.times("wrong_stun")
+            if GAME["notes"]["show_when_wrong"] and not self.no_hints:  # something to read while stunned
+                self.clue = notes_line(q) or ""
+
+    def answer_right(self):
+        q = self.q
+        self.frozen = False
         self.streak += 1
-        damage = random.randint(q["minPower"], q["maxPower"]) + self.atk * 3 + self.bonus_atk
-        if "sharpened_quill" in self.relics:
-            damage += random.randint(2, 5)
-        if "opening_strike" in self.relics and not self.struck:
-            damage += 25
+        right, wrong = self.history.get(q["text"], (0, 0))  # before this answer
+        damage = (random.randint(q["minPower"], q["maxPower"]) + self.atk * SKILLS["attack"] + self.bonus_atk
+                  + self.plus("attack"))
+        damage += sum(random.randint(e["min"], e["max"]) for e in self.own("attack_random"))
+        damage += sum(min(e["value"] * self.streak, e["max"]) for e in self.own("streak_attack"))
+        damage += sum(e["value"] for e in self.own("quick_attack") if self.asked <= e["within"])
+        damage += sum(e["value"] for e in self.own("patient_attack") if self.asked >= e["after"])
+        if not right:
+            damage += self.plus("new_question_attack")
+        if wrong:
+            damage += self.plus("missed_question_attack")
+        if not self.struck:
+            damage += self.plus("first_strike")
         self.struck = True
-        if "combo_charm" in self.relics and self.streak % 3 == 0:
-            damage *= 2
+        damage *= self.times("damage") * self.boost
+        self.boost = 1
+        if self.hp * 2 < self.max_hp:
+            damage *= self.times("low_health_damage")
+        damage *= math.prod(e["value"] for e in self.own("streak_multiplier") if self.streak % e["every"] == 0)
         if q.get("wild"):
             damage += WILD_BONUS
-        if self.power == "armour":
-            damage = round(damage * 0.6)
-        elif self.power == "block":
-            damage = max(damage - 5, 0)
+        damage = max(round(damage * self.foe_times("damage_taken")) - sum(e["value"] for e in self.foe("block")), 0)
+        if self.dodges > 0:
+            self.dodges -= 1
+            damage = 0
         self.foe_hp -= damage
-        plus_atk, plus_hp = (0, 0) if self.power == "nullify" else (q["plusAttack"], q["plusHealth"])
+        plus_atk, plus_hp = (0, 0) if self.foe("no_bonuses") else (q["plusAttack"], q["plusHealth"])
         self.bonus_atk += plus_atk
         self.max_hp += plus_hp
-        heal = plus_hp + (1 if "vampire_fang" in self.relics else 0)
-        self.hp = min(self.max_hp, self.hp + heal)
-        if self.power != "immune":
-            self.foe_stun += q["stunTime"]
+        self.heal(plus_hp + self.plus("heal"))
+        self.stun_foe(q["stunTime"] + self.plus("stun"))
         self.correct.add(q["text"])
         self.record(q, True)
-        self.float_text(f"-{damage}", 670, (190, 50, 50))
+        self.float_text(f"-{damage}" if damage else "Missed", 670, (190, 50, 50))
         self.feed, self.feed_colour = f"Correct! You deal {damage} damage.", (20, 130, 40)
         if self.foe_hp <= 0:
             self.win()
-        else:
+        elif not self.hurt(sum(e["value"] for e in self.foe("thorns")), shake=False):
             self.next_question()
+
+    def heal(self, amount):
+        self.hp = min(self.max_hp, self.hp + amount)
+
+    def stun_foe(self, seconds):
+        if not self.foe("stun_immune"):
+            self.foe_stun += seconds
+
+    def heal_foe(self, amount):
+        self.foe_hp = min(self.enemy["health"], self.foe_hp + amount)
+        self.float_text(f"+{amount}", 670, (20, 130, 40))
+
+    def hurt(self, amount, shake=True):
+        """Take damage. Returns True if that ended the run."""
+        if amount <= 0:
+            return False
+        absorbed = min(self.shield, amount)
+        self.shield -= absorbed
+        amount -= absorbed
+        if shake:
+            self.shake = 0.25
+        self.float_text(f"-{amount}" if amount else "Blocked", 230, (190, 50, 50))
+        self.hp -= amount
+        if self.hp > 0:
+            return False
+        revive = self.own("revive")
+        if revive and not self.revived:
+            self.revived = True
+            self.hp = min(self.max_hp, max(e["value"] for e in revive))
+            saver = next((r["name"] for k, r in self.relic_info.items() if k in self.relics and revive[0] in r["effects"]),
+                         "Something")
+            self.feed, self.feed_colour = f"{saver} saved you!", (20, 130, 40)
+            return False
+        log(f"RUN LOST\t{datetime.now():%Y-%m-%d %H:%M}\t{self.cat['id']}" + self.stop_timer())
+        self.clear_save()
+        self.go(self.lost)
+        self.refresh_progress()
+        return True
+
+    # --- items ---
+    def use_item(self, i):
+        if self.view != self.fight or i >= len(self.items):
+            return
+        item = self.item_info[self.items[i]]
+        actions = {a["type"]: a.get("value") for a in item["effects"]}
+        line = notes_line(self.q)
+        refuse = ("Items are not allowed in this fight" if self.foe("no_items")
+                  else "Not while you are stunned" if self.my_stun > 0 and actions.keys() & {"skip", "eliminate", "clue"}
+                  else "You are not stunned" if self.my_stun <= 0 and actions.keys() == {"cure"}
+                  else "The notes do not cover this one directly" if "clue" in actions and not line
+                  else "Only one wrong answer is left" if actions.keys() == {"eliminate"} and len(self.options) <= 2
+                  else "This enemy cannot be stunned" if actions.keys() == {"stun"} and self.foe("stun_immune") else "")
+        if refuse:
+            self.feed, self.feed_colour = refuse, (120, 70, 150)
+            return
+        del self.items[i]
+        log(f"ITEM\t{item['id']}")
+        self.feed, self.feed_colour = f"Used {item['name']}", (120, 70, 150)
+        self.heal(actions.get("heal", 0))
+        self.stun_foe(actions.get("stun", 0))
+        self.shield += actions.get("shield", 0)
+        self.forgiven += actions.get("forgive", 0)
+        self.boost *= actions.get("boost", 1)
+        for _ in range(actions.get("eliminate", 0)):
+            self.remove_wrong()
+        if "clue" in actions:
+            self.clue = cover(line, plain(self.q["answers"][0]).strip())
+        if "cure" in actions and self.my_stun > 0:
+            self.my_stun = 0.0
+            self.next_question()
+        if "skip" in actions:
+            self.next_question()
+        self.refresh_progress()
+        if "notes" in actions:
+            self.go(self.open_notes)
+
+    def open_notes(self):  # the fight only runs on its own screen, so this pauses it
+        c = self.q["cat"]
+        y = self.text(c["text"], 165 - self.scroll, 20, x=40, width=830, centre=False)
+        self.rect(BG, (0, 0, WIDTH, 155))
+        self.scrollbar(160, 640, y + 10)
+        self.rect(c["colour"], (0, 45, 900, 50))
+        self.text(f"Notes: {c['id']}", 54, 28, WHITE)
+        self.button((350, 106, 200, 40), "Back to the fight", lambda: self.go(self.fight))
 
     def update(self, dt):
         if self.view != self.fight:
@@ -1090,41 +1651,51 @@ class Game:
             self.my_stun -= dt
             if self.my_stun <= 0:
                 self.next_question()
+        else:
+            self.asked += dt
+            for e in self.foe("reshuffle"):
+                self.reshuffled += dt
+                if self.reshuffled >= e["seconds"]:
+                    self.reshuffled = 0.0
+                    random.shuffle(self.options)
         if self.frozen:
             pass
         elif self.foe_stun > 0:
             self.foe_stun -= dt
         else:
             self.charge += dt
+        if not self.frozen:
+            self.regrown += dt * sum(e["value"] for e in self.foe("regenerate"))
+            if self.regrown >= 1:
+                self.foe_hp = min(self.enemy["health"], self.foe_hp + int(self.regrown))
+                self.regrown %= 1
         if self.charge >= self.enemy["speed"]:
             self.charge = 0
-            hit = random.randint(self.enemy["minAttack"], self.enemy["maxAttack"])
-            if self.enemy["category"] == self.cat["id"]:
-                hit *= 1.2
-            if self.hard:
-                hit *= HARD_DAMAGE
-            if "iron_shield" in self.relics:
-                hit *= 0.9
-            if self.power == "brutal":
-                hit *= 1.25
-            hit = round(hit * self.rage)
-            self.attacks += 1
-            if self.power == "leech" and self.attacks % 3 == 0:
-                heal = hit * 4  # four times what the attack would have done
-                self.foe_hp = min(self.enemy["health"], self.foe_hp + heal)
-                self.float_text(f"+{heal}", 670, (20, 130, 40))
+            self.enemy_attack()
+
+    def enemy_attack(self):
+        hit = random.randint(self.enemy["minAttack"], self.enemy["maxAttack"])
+        if self.enemy["category"] == self.cat["id"]:
+            hit *= GAME["home_enemy"]["damage"]
+        if self.hard:
+            hit *= HARD["damage"]
+        hit = round(hit * self.times("damage_taken") * self.times("enemy_damage") * self.foe_times("damage") * self.rage)
+        self.attacks += 1
+        for e in self.foe("drain"):
+            if self.attacks % e["every"] == 0:
+                self.heal_foe(round(hit * e["multiply"]))  # a multiple of what the attack would have done
                 return
-            self.hp -= hit
-            self.shake = 0.25
-            self.float_text(f"-{hit}", 230, (190, 50, 50))
-            if self.hp <= 0 and "phoenix_feather" in self.relics and not self.revived:
-                self.revived = True
-                self.hp = 25
-                self.feed, self.feed_colour = "Phoenix Feather saved you!", (20, 130, 40)
-            if self.hp <= 0:
-                log(f"RUN LOST\t{datetime.now():%Y-%m-%d %H:%M}\t{self.cat['id']}" + self.stop_timer())
-                self.clear_save()
-                self.go(self.lost)
+        if any(random.random() * 100 < e["chance"] for e in self.own("dodge")):
+            self.float_text("Dodged", 230, (20, 130, 40))
+            return
+        if self.hurt(hit):
+            return
+        thorns = self.plus("thorns")
+        if thorns:
+            self.foe_hp -= thorns
+            self.float_text(f"-{thorns}", 670, (190, 50, 50))
+            if self.foe_hp <= 0:
+                self.win()
 
     def bar(self, x, y, value, maximum, label, colour):
         self.rect(GREY, (x, y, 380, 22))
@@ -1132,10 +1703,13 @@ class Game:
         self.text(f"{label}: {max(value, 0)}/{maximum}", y + 30, x=x + 190)
 
     def fight(self):
-        bonus = "  (+20% damage)" if self.enemy["category"] == self.cat["id"] else ""
+        home = GAME["home_enemy"]["damage"]
+        bonus = f"  ({home - 1:+.0%} damage)" if home != 1 and self.enemy["category"] == self.cat["id"] else ""
         self.text(("HARD: " if self.hard else "") + self.enemy["name"] + bonus, 15, 28)
-        if self.power:
-            self.text("BOSS: " + self.enemy["desc"], 48, 16, (120, 70, 150))
+        if self.traits:
+            label = "BOSS" if self.boss else "ELITE" if self.elite() else "SPECIAL"
+            self.text(f"{label}: " + self.traits[0]["desc"] if self.elite() or not self.enemy.get("desc")
+                      else f"{label}: {self.enemy['desc']}", 48, 16, (120, 70, 150))
         self.bar(40, 70, self.hp, self.max_hp, "You", (40, 150, 70))
         self.bar(480, 70, self.foe_hp, self.enemy["health"], "Enemy", (190, 50, 50))
         charge = min(self.charge / self.enemy["speed"], 1)  # enemy attack meter
@@ -1144,47 +1718,87 @@ class Game:
                else f"Enemy stunned {self.foe_stun:.1f}s" if self.foe_stun > 0
                else "Orange bar: enemy attack")
         me = f"    YOU ARE STUNNED {self.my_stun:.1f}s" if self.my_stun > 0 else ""
-        self.text(foe + me, 135)
+        shield = f"Shield {self.shield}  |  " if self.shield > 0 else ""
+        self.text(shield + foe + me, 135)
         self.text(self.feed, 175, colour=self.feed_colour)
         self.rect(self.q["cat"]["colour"], (40, 220, 820, 100), radius=10)
-        self.text(self.q["shown"], 240, 20, WHITE, width=780)
+        lines = len(self.wrap(self.q["shown"], 20, 780))
+        self.text(self.q["shown"], 228 if self.clue else 240, 20, WHITE, width=780)
+        if self.clue:  # a line of the notes, under the question
+            room = max(1, (88 - 26 * lines) // 22)
+            text = self.wrap("Notes: " + self.clue, 16, 790)
+            shown = "\n".join(text[:room]) + ("..." if len(text) > room else "")
+            self.text(shown, 316 - 22 * min(len(text), room), 16, (255, 240, 170), width=830)
         step = min(72, 260 // len(self.options))  # squeeze to fit more than 3 answers
         for i, a in enumerate(self.options):
             self.button((150, 340 + i * step, 600, min(60, step - 6)), f"{a}",
                         lambda i=i: self.answer(i), on=self.my_stun <= 0)
-        if self.relics:
-            self.text("Relics: " + ", ".join(sorted(self.relic_info[r][0] for r in self.relics)), 600, 16, width=660)
+        slots = min(self.slots(), 8)
+        wide = min(120, 744 // max(slots, 1) - 5)
+        tip = None
+        for i, key in enumerate(self.items[:slots]):
+            item, box = self.item_info[key], Rect(14 + i * (wide + 5), 603, wide, 42)
+            self.button((box.x, box.y, box.w, box.h), item["name"], lambda i=i: self.use_item(i), (170, 100, 40), 16,
+                        on=not self.foe("no_items"))
+            if box.collidepoint(self.mouse):
+                tip = box.x, f"{item['name']} (key {'QWERTYUI'[i]}): {item['desc']}"
+        if tip:
+            self.tip(tip[0], 599, tip[1], up=True)
         for text, x, colour, age in self.floats:
             self.text(text, int(70 - age * 45), 40, colour, x)
 
     def win(self):
         log(f"FIGHT WON\t{self.cat['id']}\t{self.enemy['name']}")
-        if len(self.visited) == len(self.cats):
+        fought = self.enemy["name"] != "debug skip"
+        elite = self.elite() if fought else None
+        if fought and self.boss:
+            log(f"BOSS\t{self.cat['id']}\t{self.enemy['name']}")
+        if elite:
+            log(f"ELITE\t{self.cat['id']}\t{elite['id']}")
+        for boon in self.boons:
+            boon["fights"] -= boon["fights"] > 0 and (1 if boon["fights"] > 1 else 2)  # -1 means used up
+        self.boons = [b for b in self.boons if b["fights"] >= 0]
+        self.gains = []
+        final = len(self.visited) == len(self.cats)
+        if final:
             if not combined_path().exists():
                 self.sync()  # keep earlier wins, before this one is logged
             date = f"{datetime.now():%Y-%m-%d %H:%M}"
             log(f"RUN WON\t{date}" + ("\tHARD" if self.hard else "") + ("\tNOHINTS" if self.no_hints else "")
-                + ("\tSPEEDRUN" if self.speedrun else "") + self.stop_timer())
+                + ("\tSPEEDRUN" if self.speedrun else "")
+                + (f"\tCHALLENGES {','.join(self.challenges)}" if self.challenges else "")
+                + (f"\tSCHOLAR {self.scholar}" if self.scholar else "") + self.stop_timer())
             self.clear_save()
             wildcards = ", ".join(sorted(self.wild_used)) or "none"
+            extras = "".join(f"\t{label}" for label in self.extra_labels())
             with combined_path().open("a", encoding="utf-8") as f:
                 f.write(combined_row(self.set_name, date, self.hard, wildcards, self.bosses, self.no_hints, self.speedrun,
-                                     self.run_time) + "\n")
+                                     self.run_time, extras) + "\n")
         else:
-            self.points += 1
-        if self.speedrun and len(self.visited) < len(self.cats):
+            points = 1 + self.plus("points") + (GAME["elites"]["points"] if elite else 0)
+            self.points += points
+            self.gains.append(f"+{points} skill point" + "s" * (points != 1))
+            if elite and GAME["elites"]["item"]:
+                self.gains.append(self.gain_item())
+            if fought and random.random() * 100 < GAME["items"]["drop_chance"] + self.plus("item_chance"):
+                self.gains.append(self.gain_item())
+            self.gains = [g for g in self.gains if g]
+        if self.speedrun and not final:
             self.speedrun_reward()
             self.go(self.map)
         else:
             self.go(self.won)
+        self.refresh_progress()
+
+    def extra_labels(self):  # scholar and challenges, for the combined log and sharing
+        out = [f"Scholar: {CONTENT.scholars[self.scholar]['name']}"] if self.scholar else []
+        if self.challenges:
+            out.append("Challenges: " + ", ".join(CONTENT.challenges[c]["name"] for c in self.challenges))
+        return out
 
     def speedrun_reward(self):
-        self.notice = f"You defeated {self.enemy['name']}!"
-        left = [r for r in self.relic_info if r not in self.relics]
-        if left:
-            relic = random.choice(left)
-            self.relics.add(relic)
-            self.notice += " New relic - {}: {}".format(*self.relic_info[relic])
+        self.gains.append(self.gain_relic())
+        self.notice = f"You defeated {self.enemy['name']}! " + ", ".join(g for g in self.gains[1:] if g)
 
     def stop_timer(self):  # returns the extra log field
         if not self.speedrun:
@@ -1202,6 +1816,7 @@ class Game:
         lines = [f"Quiz Roguelike - {self.set_name}",
                  f"{'VICTORY' if won else 'DEFEAT'} - {datetime.now():%Y-%m-%d}",
                  "Settings: " + (", ".join(settings) or "Normal")]
+        lines += self.extra_labels()
         if self.run_time:
             lines.append(f"Time: {self.run_time}")
         return "\n".join(lines)
@@ -1220,13 +1835,19 @@ class Game:
         y += 40
         for q in self.missed.values():
             y = self.text(q["shown"], y, 20, q["cat"]["colour"])
-            y = self.text("Answer: " + q["answers"][0], y, 16) + 14
+            y = self.text("Answer: " + q["answers"][0], y, 16)
+            line = None if self.no_hints else notes_line(q)
+            if line:
+                y = self.text("From the notes: " + line, y, 16, (90, 90, 90), width=800)
+            y += 14
         self.rect(BG, (0, 0, 900, 170))
         self.scrollbar(175, 640, y + 10)
         self.text(heading, 30, 28)
         final = self.view == self.lost or len(self.visited) == len(self.cats)
         if final and self.run_time:
             self.text(f"Time: {self.run_time}", 70)
+        elif not final:
+            self.text("  |  ".join(g[0].upper() + g[1:] for g in self.gains), 72, 16, (20, 130, 40))
         self.button((240 if final else 350, 105, 200, 45), label, action)
         if final:
             self.button((460, 105, 200, 45), self.share_label, self.share, (40, 110, 180))
@@ -1234,9 +1855,9 @@ class Game:
     def won(self):
         final = len(self.visited) == len(self.cats)
         self.review("Victory! You beat every category." if final
-                    else f"You defeated {self.enemy['name']}! +1 skill point",
+                    else f"You defeated {self.enemy['name']}!",
                     "Main menu" if final else "Continue",
-                    lambda: self.go(self.title if final else self.map))
+                    (lambda: self.go(self.title)) if final else self.next_stop)
 
     def lost(self):
         self.review(f"{self.enemy['name']} defeated you. The run is over.",
@@ -1253,9 +1874,20 @@ class Game:
             self.scroll_to(self.max_scroll)
             return
         # bottom right corner, or top right where a list scrolls through the bottom
-        scrolls = self.view in (self.shop, self.won, self.lost, self.missing_list)
+        scrolls = self.view in (self.shop, self.won, self.lost, self.missing_list, self.pick_scholar, self.open_notes,
+                                self.pick_challenges, self.achievements, self.library, self.contents, self.library_page)
         self.button((776, 10 if scrolls else 616, 110, 26), "Exit fullscreen" if self.fullscreen else "Fullscreen",
                     self.toggle_fullscreen, (110, 110, 120), 16)
+        if self.view in (self.map, self.shop, self.fight):
+            self.pack()
+        self.toasts = [t for t in self.toasts if t[1] > time.monotonic()]
+        if self.toasts:
+            message = self.toasts[0][0]
+            lines = len(self.wrap(message, 16, 460))
+            height = 12 + 22 * lines
+            y = 6 if self.view == self.fight else 646 - height  # items are along the bottom in a fight
+            self.rect((40, 40, 50), (200, y, 500, height), radius=8)
+            self.text(message, y + 8, 16, WHITE, width=460)
         if self.view == self.fight and self.shake > 0:  # shake and red border
             self.canvas.move("all", random.randint(-6, 6) * self.scale, random.randint(-6, 6) * self.scale)
             self.rect((210, 40, 40), (0, 0, WIDTH, HEIGHT), 8)
@@ -1329,7 +1961,13 @@ class Game:
             if 0 <= self.page + step < self.pages:
                 self.turn(step)
         elif e.keysym in ("1", "2", "3", "4", "5", "6"):
-            self.answer(int(e.keysym) - 1)
+            pick = (self.quiz_pick if self.view == self.quiz_view else self.pick_choice if self.view == self.event_view
+                    else self.answer)
+            pick(int(e.keysym) - 1)
+        elif self.view == self.quiz_view and e.keysym in ("Return", "KP_Enter", "space"):
+            self.quiz_next()
+        elif self.view == self.fight and e.keysym.upper() in tuple("QWERTYUI"):
+            self.use_item("QWERTYUI".index(e.keysym.upper()))
         self.draw()
 
     def tick(self):
@@ -1337,7 +1975,7 @@ class Game:
         dt, self.last_tick = now - self.last_tick, now
         fighting = self.view == self.fight
         self.update(dt)
-        if fighting or self.dirty:  # other screens only change after input
+        if fighting or self.dirty or self.toasts:  # other screens only change after input
             self.draw()
         self.root.after(FRAME_MS, self.tick)
 

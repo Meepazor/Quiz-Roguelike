@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Main balance numbers. Anything left out keeps its built-in value. Chances are percentages. -->
+<game>
+  <!-- wrong_stun: seconds you are stunned by a wrong answer -->
+  <player health="100" wrong_stun="5" item_slots="4" />
+  <!-- what one skill point buys in the shop -->
+  <skills attack="3" health="15" random="5" initiative="1" />
+  <!-- random_chance: how often a question you did not select is asked
+       pool: questions to select, as a multiple of the first category's question count
+       missed_weight: how much more often questions you get wrong come up (0 = no more often) -->
+  <questions random_chance="20" pool="3" pool_hard="4" missed_weight="2" />
+  <!-- multipliers for Hard mode; interval is the time between attacks -->
+  <hard health="1.25" damage="1.15" interval="0.85" />
+  <wildcard chance="5" bonus="10" colour="#000000" />
+  <!-- extra damage from enemies that belong to the category being played -->
+  <home_enemy damage="1.2" />
+  <!-- "Test your memory" on the hint screen: gaps made from the mainText
+       attack: extra damage in the next fight for each right answer; item: yes gives an item for a perfect score
+       practice: gaps in a practice round from the Library -->
+  <recall questions="3" attack="2" item="yes" practice="10" />
+  <!-- elite enemies: chance for each category after the first level, and the extra reward -->
+  <elites chance="20" points="1" item="yes" />
+  <!-- chance of an event after winning a fight -->
+  <events chance="35" />
+  <!-- drop_chance: chance of an item after a fight; price: skill points for the item in the shop -->
+  <items drop_chance="15" price="1" />
+  <!-- right answers needed before a question counts as mastered -->
+  <mastery right="3" />
+  <!-- fold_lines: longer hints are folded away in the shop
+       show_when_wrong: show the matching line of the mainText after a wrong answer -->
+  <notes fold_lines="12" show_when_wrong="yes" />
+  <!-- used for sets without their own enemies file -->
+  <levels>
+    <level number="1" health="134" min_attack="5" max_attack="8" interval="2.4" />
+    <level number="2" health="195" min_attack="6" max_attack="8" interval="2.8" />
+    <level number="3" health="254" min_attack="7" max_attack="9" interval="3.0" />
+    <level number="4" health="360" min_attack="8" max_attack="10" interval="3.6" />
+    <level number="5" health="459" min_attack="8" max_attack="11" interval="3.8" />
+    <level number="6" health="648" min_attack="9" max_attack="11" interval="4.2" />
+    <!-- added for every level past the last one above -->
+    <beyond health="150" attack="0.5" interval="0.3" />
+  </levels>
+</game>

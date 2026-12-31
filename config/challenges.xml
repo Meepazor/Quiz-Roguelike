@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Optional extra rules for a run. Any number can be switched on together.
+     unlock: the id of an achievement (leave out to have it from the start).
+     These use the same effects as relics. -->
+<challenges>
+  <challenge id="thick_skinned" name="Thick Skinned" desc="Enemies have 30% more health" unlock="win_1"><effect type="enemy_health" value="1.3" /></challenge>
+  <challenge id="heavy_hitters" name="Heavy Hitters" desc="Enemies deal 25% more damage" unlock="win_1"><effect type="enemy_damage" value="1.25" /></challenge>
+  <challenge id="against_the_clock" name="Against the Clock" desc="Enemies attack 20% faster" unlock="win_1"><effect type="enemy_interval" value="0.8" /></challenge>
+  <challenge id="surprise_test" name="Surprise Test" desc="25% more random questions, so everything you have unlocked matters" unlock="win_1"><effect type="random_chance" value="25" /></challenge>
+  <challenge id="brain_freeze" name="Brain Freeze" desc="Wrong answers stun for twice as long" unlock="flawless_5"><effect type="wrong_stun" value="2" /></challenge>
+  <challenge id="fragile" name="Fragile" desc="You have half as much base health" unlock="flawless_5"><effect type="health" value="-50" /></challenge>
+  <challenge id="empty_pockets" name="Empty Pockets" desc="You cannot carry items" unlock="items_10"><effect type="item_slots" value="-99" /></challenge>
+  <challenge id="elite_school" name="Elite School" desc="Many more elite enemies" unlock="elites_5"><effect type="elite_chance" value="50" /></challenge>
+  <challenge id="final_exam" name="Final Exam" desc="Tougher, faster, harder hitting enemies" unlock="challenge_1"><effect type="enemy_health" value="1.25" /><effect type="enemy_damage" value="1.2" /><effect type="enemy_interval" value="0.85" /></challenge>
+</challenges>

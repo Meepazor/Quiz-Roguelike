@@ -13,6 +13,9 @@ from functools import lru_cache
 from pathlib import Path
 from tkinter import font as tkfont
 
+# ---------- settings ----------
+MULTI_SET_EXTRAS = True  # False hides TRUE RANDOM and Wildcards, which need more than one question set
+
 HERE = Path(__file__).parent
 LOGS = HERE / "logs"  # progress files, kept out of git
 SAVES = HERE / "saves"  # one unfinished run per user, also kept out of git
@@ -469,7 +472,7 @@ class Game:
         self.can_boss = self.bosses_unlocked()
         self.can_nohints = self.nohints_available(name)
         self.can_speed = self.speedrun_available(name)
-        self.can_wild = [n for n in self.sets if n != name and self.completed(n)]
+        self.can_wild = [n for n in self.sets if MULTI_SET_EXTRAS and n != name and self.completed(n)]
         if self.can_hard or self.can_boss or self.can_nohints or self.can_wild:
             self.go(self.settings)
         else:
@@ -531,7 +534,7 @@ class Game:
         entries = [
             (hard, "Hard mode", "Enemies have more health, hit harder and attack faster. Adds difficult "
                    "questions and answers where a set has them, and allows a bigger question pool."),
-            (wild, "Wildcard", "Switch on a 100% complete set to mix its questions into other sets' runs. "
+            (wild and MULTI_SET_EXTRAS, "Wildcard", "Switch on a 100% complete set to mix its questions into other sets' runs. "
                    f"{WILD_CHANCE:.0%} chance in total, shown in black, +{WILD_BONUS} damage."),
             (self.bosses_unlocked(), "Bosses", "The last fight of each level from 2 up is a boss "
                                                "with a special power, where the set has one."),
@@ -620,7 +623,8 @@ class Game:
         self.page += step
 
     def random_unlocked(self):
-        return any(line.startswith("RUN WON")
+        return MULTI_SET_EXTRAS and any(
+                   line.startswith("RUN WON")
                    for name in self.sets if log_path(name).exists()
                    for line in log_path(name).read_text(encoding="utf-8").splitlines())
 

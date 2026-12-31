@@ -768,7 +768,7 @@ class Game:
         if root.get("boss"):
             self.boss = next(e for e in self.enemies if e["category"] == "Boss"
                              and (e["name"], e["level"]) == (root.get("boss"), self.cat["level"]))
-        self.add_current()
+        self.add_required()
         self.saved_state, self.run_saved = self.snapshot(), True
         self.go(self.shop)
 
@@ -874,7 +874,7 @@ class Game:
         left = [r for r in self.relic_info if r not in self.relics]
         self.offer = random.choice(left) if left else None
         self.saved_state = None  # what the save file holds, once saved from this shop
-        self.add_current()
+        self.add_required()
         self.go(self.shop)
 
     def buy(self):
@@ -895,7 +895,7 @@ class Game:
         self.confirm = False
 
     def toggle(self, q):
-        if q in self.current_questions():
+        if q in self.required_questions():
             return
         if q in self.selected:
             self.selected.remove(q)
@@ -905,22 +905,25 @@ class Game:
     def question_limit(self):
         # up to 3x (hard: 4x) the normal question count of the first category played
         base = sum(not q["hard"] for q in self.visited[0]["questions"])
-        return min((4 if self.hard else 3) * base, sum(len(c["questions"]) for c in self.visited))
+        usual = min((4 if self.hard else 3) * base, sum(len(c["questions"]) for c in self.visited))
+        return max(usual, len(self.required_questions()))  # grows to fit every required question
 
-    def current_questions(self):
-        """The current category's questions, which are always selected."""
-        return self.cat["questions"][-self.question_limit():]
+    def required_questions(self):
+        """Always selected and asked first: the current category, and anything never answered correctly."""
+        answered = self.answered_now()
+        return [q for c in self.visited for q in c["questions"] if c is self.cat or q["text"] not in answered]
 
-    def add_current(self):
-        """Select the current questions, keeping the player's own picks that still fit."""
-        current = self.current_questions()
-        own = [q for q in self.selected if q not in current]
-        room = self.question_limit() - len(current)
-        self.selected = current + own[max(len(own) - room, 0):]
+    def add_required(self):
+        """Select the required questions, keeping the player's own picks that still fit."""
+        required = self.required_questions()
+        own = [q for q in self.selected if q not in required]
+        room = self.question_limit() - len(required)
+        self.selected = required + own[max(len(own) - room, 0):]
 
     def pick_newest(self):
-        """Select the last questions in unlock order, replacing the current choice."""
-        self.selected = [q for c in self.visited for q in c["questions"]][-self.question_limit():]
+        """Select the required questions, then the newest others that fit, replacing the current choice."""
+        self.selected = [q for c in self.visited for q in c["questions"]]
+        self.add_required()
 
     def try_fight(self):
         if self.points and not self.confirm:
@@ -930,7 +933,7 @@ class Game:
 
     def shop(self):
         self.need = self.question_limit()
-        answered = self.answered_now()
+        answered, required = self.answered_now(), self.required_questions()
         # scrolling list first, header drawn over it
         top, y = 215, 225 - self.scroll
         for c in self.visited:
@@ -955,17 +958,17 @@ class Game:
                 lines = self.wrap(label, 16, 780)
                 r = Rect(30, y, 840, len(lines) * 22 + 12)
                 y = r.bottom + 6
-                if r.bottom <= top or r.y - 11 >= HEIGHT:  # scrolled out of view
+                if r.bottom <= top or r.y - 10 >= HEIGHT:  # scrolled out of view
                     continue
                 self.rect(c["colour"], r, radius=6)
                 tick = Rect(40, r.centery - 9, 18, 18)
-                self.rect(GREY if q in self.current_questions() else WHITE, tick, 0 if q in self.selected else 2)
+                self.rect(GREY if q in required else WHITE, tick, 0 if q in self.selected else 2)
                 if q in self.selected:
                     self.lines(BLACK, [(tick.x+3, tick.y+9), (tick.x+7, tick.y+14), (tick.x+15, tick.y+4)], 3)
                 self.text(label, r.y + 8, 16, WHITE, 70, 780, False)
                 if needed:
-                    self.circle((250, 200, 40), (870, r.y), 11)  # top right corner
-                    self.text("*", r.y - 9, 28 if 28 in self.fonts else 20, BLACK, 870)
+                    self.rect((250, 200, 40), (762, r.y - 10, 112, 20), radius=8)  # top right corner
+                    self.text("Not yet correct", r.y - 9, 16, BLACK, 818)
                 self.hits.append((r.below(top), lambda q=q: self.toggle(q)))
         self.rect(BG, (0, 0, 900, top))
         self.scrollbar(top + 5, 640, y)
@@ -977,8 +980,8 @@ class Game:
         for i, (attr, label) in enumerate(skills):
             on = self.points > 0 and not (attr == "rand_up" and self.rand_up >= 4)
             self.button((20 + i * 218, 50, 206, 44), label, lambda a=attr: self.upgrade(a), size=16, on=on)
-        fixed = len(self.current_questions())
-        self.text(f"Your picks: {len(self.selected) - fixed}/{self.need - fixed}, plus {fixed} from this category" + (f"  |  BOSS: {self.boss['desc']}" if self.boss else ""), 142,
+        fixed = len(required)
+        self.text(f"Your picks: {len(self.selected) - fixed}/{self.need - fixed}, plus {fixed} required" + (f"  |  BOSS: {self.boss['desc']}" if self.boss else ""), 142,
                   16 if self.boss else 20)
         relic = ("Relic - {}: {}".format(*self.relic_info[self.offer]) if self.offer
                  else "No relic on offer")
@@ -995,12 +998,18 @@ class Game:
         self.button((608, 168, 100, 40), "Saved!" if saved else "Save failed" if self.saved_state == "failed" else "Save",
                     self.save_run, (40, 150, 70), 16)
         self.button((716, 168, 100, 40), "Main menu", lambda: self.go(self.title), (110, 110, 120), 16, on=saved)
-        if auto.collidepoint(self.mouse):  # drawn last so it sits on top
-            tip = f"Selects the {self.need} newest questions you have unlocked, replacing your current picks."
-            box = Rect(150, 214, 320, 16 + 22 * len(self.wrap(tip, 16, 300)))
-            self.rect(WHITE, box, radius=8)
-            self.rect((60, 70, 90), box, 2, radius=8)
-            self.text(tip, box.y + 10, 16, BLACK, 160, 300, False)
+        for area, x, y, tip in (  # drawn last so they sit on top
+                (auto, 150, 214, f"Selects your required questions and the newest others, {self.need} in total, "
+                                 "replacing your current picks."),
+                (Rect(456, 50, 206, 44), 399, 98, "The chance of being asked any question you have unlocked, "
+                                                  "not just the ones you selected."),
+                (Rect(674, 50, 206, 44), 566, 98, "Enemies start each fight stunned for this long, "
+                                                  "delaying their first attack.")):
+            if area.collidepoint(self.mouse):
+                box = Rect(x, y, 320, 16 + 22 * len(self.wrap(tip, 16, 300)))
+                self.rect(WHITE, box, radius=8)
+                self.rect((60, 70, 90), box, 2, radius=8)
+                self.text(tip, box.y + 10, 16, BLACK, box.x + 10, 300, False)
 
     # --- fight ---
     def start_fight(self):
@@ -1026,7 +1035,7 @@ class Game:
         self.correct, self.missed, self.floats, self.q = set(), {}, [], None
         self.spared, self.struck = False, False
         self.feed, self.feed_colour = "Fight!", BLACK
-        self.must_ask = random.sample(self.current_questions(), len(self.current_questions()))
+        self.must_ask = random.sample(self.required_questions(), len(self.required_questions()))
         self.next_question()
         self.go(self.fight)
 
@@ -1043,7 +1052,7 @@ class Game:
             pool = [q for q in self.selected if q["text"] not in self.correct]
         else:
             pool = self.selected
-        if self.must_ask:  # the current category comes first
+        if self.must_ask:  # required questions come first
             pool = [self.must_ask.pop()]
         # never the same question twice in a row (unless there is only one)
         pool = ([q for q in pool if q is not self.q]
